@@ -46,6 +46,37 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-01 — Phase 2 cleaning and panels
+
+Built by `src/02_clean.py`; log `output/logs/clean_log.md`; panels documented in
+`data/processed/PANELS.md`; 15 tests pass (`tests/test_panels.py`).
+
+- **Three panels written** to `data/processed/`:
+  1. `china_product_month` — **balanced** 8 codes x 47 months = 376 rows (33
+     filled zeros). Reconciles to the raw window total ($5.526bn).
+  2. `china_product_dest_month` — observed, 4,414 rows.
+  3. `importer_panel` — window, 17,935 rows (940 world rows, 922 China rows).
+- **Zero/log rule applied and documented** (PANELS.md): genuine zeros kept as
+  value=0; logs defined only on positives; unit_value only where quantity>0.
+  This is the PRD default; PPML and log(1+x) deferred to robustness (Phase 7).
+- **All 8 HS8 codes retained and tagged** by group; the exclude code
+  (28256000) is kept for transparency and filtered by the analyses.
+- **HS continuity resolved (Phase 1 follow-up).** Magnesium, 854470 and 900110
+  have identical H5/H6 descriptions -> scope continuous, so **Analysis C
+  products are unaffected** by the 2021/2022 revision. But 811292/811299 changed:
+  H5 (2021) included **hafnium and rhenium**, dropped in H6 (2022+). These are
+  cross-check bundles only (main Analysis A uses clean HS8 codes), so the impact
+  is limited; 2021 bundle charts will carry a note.
+- **Observation for Phase 4 (not a result yet).** In the balanced panel, all
+  four treated codes show a July 2023 export spike then **exactly zero exports
+  in August 2023** and near-zero after. Two implications to carry into Analysis
+  A: (a) the effect is largely an **extensive-margin collapse** (value and
+  quantity to zero), which the log spec cannot represent (zeros drop) -> PPML
+  will matter more than usual here; (b) **unit value is undefined when quantity
+  is zero**, so China's own export data cannot test the price-rise hypothesis in
+  post-treatment months. The price story will lean on the pre-period rush and on
+  importer-side evidence (Analyses B/C).
+
 ## 2026-11-01 — Phase 1 data audit
 
 Full report: `output/logs/audit_report.md`. Figure:
