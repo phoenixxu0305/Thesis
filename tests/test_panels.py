@@ -101,3 +101,16 @@ def test_post_flag_matches_event(p1):
 def test_event_time_k_zero_at_event(p1):
     assert (p1.loc[p1["ym"] == io.EVENT_YM, "k"] == 0).all()
     assert (p1.loc[p1["ym"] == 202307, "k"] == -1).all()
+
+
+# --- data-integrity guard: Aug 2023 zeros are a real stop, not a gap -------
+def test_august2023_zeros_are_real(p1):
+    """August 2023 must be a genuine controlled-export stop: all four treated
+    codes exactly zero, while the month is populated for the comparison codes
+    (proving the month exists and is not simply missing)."""
+    aug = p1[p1["ym"] == 202308]
+    treated = aug[aug["group"] == "treated"]
+    comparison = aug[aug["group"].str.startswith("comparison")]
+    assert (treated["value"] == 0).all(), "treated codes should be zero in Aug 2023"
+    assert (comparison["value"] > 0).any(), \
+        "comparison codes must have value in Aug 2023, else it is a data gap"

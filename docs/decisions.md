@@ -46,6 +46,27 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-01 — Verified: the August 2023 zeros are real, not a data gap
+
+Phoenix asked to confirm that the "exactly zero for all four treated codes in
+August 2023" pattern is genuine and not a missing-data artifact. Checked against
+the raw file. It is real:
+
+- **August 2023 is present and fully reported**: 82 rows, a normal monthly
+  volume (Jun 107, Jul 115, Sep 77, Oct 77 rows).
+- **Comparison and excluded codes trade normally in August 2023**: magnesium
+  $44.3m (47 rows), indium 81129230 $7.1m, indium 81129930 $20k, germanium
+  oxide $8.2m. So the month exists and is populated.
+- **Only the four controlled Ga/Ge codes have zero rows** that month.
+- **Staggered resumption** consistent with licences taking time: wrought
+  germanium (81129910) resumes Sep 2023 (lag 1m), both gallium codes (81129290,
+  81129990) Oct 2023 (lag 2m), unwrought germanium (81129210) Jan 2024 (lag 5m).
+
+Conclusion: August 2023 is a genuine complete stop of controlled exports in the
+first control month, not a gap. This is a substantive finding for Analysis A,
+not noise. Guarded by a data-integrity test in `tests/test_panels.py`
+(`test_august2023_zeros_are_real`).
+
 ## 2026-11-01 — Phase 2 cleaning and panels
 
 Built by `src/02_clean.py`; log `output/logs/clean_log.md`; panels documented in
