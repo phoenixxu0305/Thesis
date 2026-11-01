@@ -46,15 +46,30 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-01 — China HS8 export file delivered
+
+Phoenix exported `export_control_metals_2021_202608.csv` (and a `.dta` copy)
+from Stata into `data/raw/`; both set read-only. Header matches the PRD:
+`hs8, year, month, country, value, quantity, iso3`. 6407 data rows, 2021-01 to
+2026-08, 106 destinations.
+
+- **8th HS8 code resolved (open question 1 closed).** The eight codes are the
+  seven from the proposal plus **28256000 (germanium oxide)**. The proposal
+  explicitly excludes this line (mostly zirconium dioxide, ~$7/kg), so it is
+  mapped `group = exclude` in `00_config.py` and will be dropped from the
+  analysis panels. Not a guess: file and proposal agree.
+- **Sparse treated series flagged.** Row counts by code: 28256000=1263,
+  81041100=3035, 81129210=65, 81129230=638, 81129290=118, 81129910=454,
+  81129930=623, 81129990=211. Treated unwrought germanium (81129210) has only
+  65 rows over 68 months x 106 destinations. The zero-month problem the proposal
+  anticipated is real and will be quantified in the Phase 1 audit.
+
 ## Open questions (awaiting Phoenix / Prof. Ma)
 
-1. **8th HS8 code.** The PRD says the China export extract has 8 HS8 codes; the
-   proposal lists 7. The 8th will be identified from the actual file and flagged
-   `NEEDS_REVIEW`. Do not guess it.
-2. **Event-study reference month.** Config uses June 2023 (PRD suggestion), not
+1. **Event-study reference month.** Config uses June 2023 (PRD suggestion), not
    yet confirmed.
-3. **"More controls" in Analysis A** — confirm the professor meant the
+2. **"More controls" in Analysis A** — confirm the professor meant the
    destination-by-month fixed-effects version (Analysis A.3).
-4. **Germanium share of fibre cost (theta).** Placeholder only until a sourced
+3. **Germanium share of fibre cost (theta).** Placeholder only until a sourced
    figure is supplied (Phase 6).
-5. **Submission date and word limit** for the final thesis.
+4. **Submission date and word limit** for the final thesis.

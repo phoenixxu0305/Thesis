@@ -71,10 +71,11 @@ RANDOM_SEED = 20231101  # fixed seed for randomization inference / bootstraps
 # proposal is authoritative per the PRD. Germanium oxides (HS 28256000) are
 # excluded in the proposal because that line is mostly zirconium dioxide.
 #
-# NOTE / OPEN ITEM: the PRD says the China export extract contains 8 HS8 codes.
-# The proposal lists 7 (below). The 8th code will be identified from the actual
-# export file when Phoenix supplies it, and flagged NEEDS_REVIEW in Phase 3.
-# Do not guess it here.
+# The PRD says the China export extract contains 8 HS8 codes. The proposal
+# lists 7 (treated + comparison). The 8th code, confirmed from the delivered
+# export file on 2026-11-01, is germanium oxide (28256000), which the proposal
+# explicitly excludes (the line is mostly zirconium dioxide, ~$7/kg). It is
+# mapped to group "exclude" and dropped from the analysis panels.
 HS8_MAPPING = {
     # hs8:        (metal,              group,                  flow_family)
     "81129210": ("germanium",          "treated",              "unwrought"),
@@ -84,7 +85,10 @@ HS8_MAPPING = {
     "81041100": ("magnesium",          "comparison_main",      "unwrought"),
     "81129230": ("indium",             "comparison_secondary", "unwrought"),
     "81129930": ("indium",             "comparison_secondary", "wrought"),
+    "28256000": ("germanium_oxide",    "exclude",              "oxide"),
 }
+
+EXCLUDE_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "exclude"]
 
 TREATED_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "treated"]
 COMPARISON_HS8 = [c for c, v in HS8_MAPPING.items() if v[1].startswith("comparison")]
@@ -171,8 +175,7 @@ def _summary() -> str:
     lines.append("")
     lines.append("China HS8 codes (from proposal, section 4.1):")
     for hs8, (metal, group, fam) in HS8_MAPPING.items():
-        lines.append(f"  {hs8}  {group:<22} {metal:<10} ({fam})")
-    lines.append("  [8th HS8 code pending the actual export file: NEEDS_REVIEW]")
+        lines.append(f"  {hs8}  {group:<22} {metal:<15} ({fam})")
     lines.append("")
     lines.append(f"Comtrade reporters   : {', '.join(REPORTERS)}")
     lines.append("Comtrade HS6 products:")
