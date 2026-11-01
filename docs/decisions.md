@@ -46,6 +46,36 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-01 — Phase 4 Analysis A (main)
+
+Built by `src/04_analysis_a.py`. Tables `analysis_a_baseline.{csv,md}`,
+`analysis_a_destination.{csv,md}`; figures `04_es_*.png`; notes in
+`docs/results_notes.md`.
+
+- **Two estimators by necessity.** Because controlled exports go to exactly
+  zero post-event, the PRD log spec drops the key months. PPML (levels, keeps
+  zeros) is reported as a **co-headline**, not a robustness check. OLS-log and
+  PPML both run for value and quantity; unit value is OLS-log only (undefined at
+  zero quantity).
+- **Inference by randomization.** 7 products only; cluster-robust SEs are
+  unreliable. Exact randomization inference over C(7,4)=35 treated-label
+  reassignments is the headline test. Result: proportional (log) declines are
+  marginal (RI p = 0.057 quantity, 0.086 value); level (PPML) declines are NOT
+  distinguishable from the randomization null (RI p ~ 0.71-0.74). Honest read:
+  suggestive, not conclusive.
+- **No price effect detected.** Unit value beta +0.07, p 0.79. China's export
+  data show no price rise (and cannot, in zero-export months).
+- **Mechanism (destination version, rebuilt balanced).** First pass ran on
+  observed rows only and gave a misleading positive sign (selection); replaced
+  with a panel balanced over ever-trading (hs8,iso3) pairs. Extensive margin
+  (PPML) ~ -55%; intensive margin (log, survivors) ~ 0. The controls worked by
+  stopping shipments, not shrinking them.
+- **Pre-trends.** Value event study roughly flat pre-event; quantity wanders
+  above zero pre-event (flagged as not clean).
+- **Reference month** June 2023 used (still pending Prof. Ma confirmation).
+- **Specification NOT tuned to significance** (PRD rule 9): reporting the weak
+  RI result as-is.
+
 ## 2026-11-01 — Phase 3 code mapping
 
 Built by `src/03_mapping.py`: `output/tables/code_mapping.csv` (+ `.md`).
