@@ -46,6 +46,30 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-01 — Phase 3 code mapping
+
+Built by `src/03_mapping.py`: `output/tables/code_mapping.csv` (+ `.md`).
+Questions for Prof. Ma in `docs/questions_for_professor.md`.
+
+- **8-row mapping**: 4 treated (gallium 81129290/81129990, germanium
+  81129210/81129910), 1 main comparison (magnesium 81041100), 2 secondary
+  comparison (indium 81129230/81129930), 1 exclude (germanium oxide 28256000).
+- **Sources**: assignments from the proposal (s.4.1) transcribing MOFCOM/GACC
+  Announcement No. 23 of 2023 via Deloitte China (2023).
+- **Independent corroboration**: in-window median unit values match the metal
+  labels (germanium ~$1,271-1,700/kg, gallium ~$347-406/kg, magnesium ~$3/kg,
+  indium ~$217-450/kg, oxide ~$8/kg). The gallium/germanium label split
+  (…290/…990 gallium vs …210/…910 germanium) is confirmed by price level, not
+  guessed.
+- **NEEDS_REVIEW rows: 0.** Every assignment is confirmed by the authoritative
+  proposal and corroborated by unit values. Caveats recorded in the `notes`
+  column (indium pre-trend; oxide mostly zirconium dioxide) rather than as
+  open assignments.
+- **Open item is expansion, not correction**: the treated group is thin (2
+  metals). Question 1 to Prof. Ma asks for more uncontrolled comparison metals
+  (must stay uncontrolled Jan 2021-Nov 2024, so not graphite/antimony/rare
+  earths/tungsten). Awaiting his reply before adding any.
+
 ## 2026-11-01 — Verified: the August 2023 zeros are real, not a data gap
 
 Phoenix asked to confirm that the "exactly zero for all four treated codes in
