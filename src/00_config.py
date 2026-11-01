@@ -1,0 +1,201 @@
+"""
+00_config.py
+Central configuration for the gallium and germanium thesis.
+
+Everything downstream imports from here: paths, the sample window, the event
+date, the HS code lists, and the raw file map. Nothing here does analysis. The
+goal is that any specification choice lives in exactly one place.
+
+Run directly to print a summary and check that the raw files are where we
+expect them:
+
+    python src/00_config.py
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+# Resolve the repo root from this file's location so the project is portable.
+ROOT = Path(__file__).resolve().parents[1]
+
+DATA_RAW = ROOT / "data" / "raw"
+DATA_PROCESSED = ROOT / "data" / "processed"
+OUTPUT = ROOT / "output"
+OUT_TABLES = OUTPUT / "tables"
+OUT_FIGURES = OUTPUT / "figures"
+OUT_LOGS = OUTPUT / "logs"
+DOCS = ROOT / "docs"
+
+# ---------------------------------------------------------------------------
+# Sample window and event timing
+# ---------------------------------------------------------------------------
+# Thesis window: January 2021 to November 2024 (47 months). It deliberately
+# ends before the December 2024 US ban and the February 2025 controls so that
+# one clean policy event is being measured.
+SAMPLE_START = "2021-01"      # first month kept
+SAMPLE_END = "2024-11"        # last month kept (inclusive)
+
+# The controls were announced on 3 July 2023 and took effect on 1 August 2023
+# (MOFCOM & GACC Announcement No. 23 of 2023; Deloitte China, 2023). August
+# 2023 is the first post-treatment month.
+ANNOUNCEMENT_DATE = "2023-07-03"
+EFFECTIVE_DATE = "2023-08-01"
+EVENT_MONTH = "2023-08"       # first post month; event time k = 0 here
+
+# Pre period: 2021-01 to 2023-07 (31 months). Post: 2023-08 to 2024-11 (16).
+PRE_END = "2023-07"
+POST_START = "2023-08"
+
+# Reference month for the event-study plots. The PRD suggests June 2023, just
+# before the July 2023 export rush. NOT yet confirmed by Phoenix -> see the
+# open question logged in docs/decisions.md.
+EVENT_STUDY_REF_MONTH = "2023-06"  # TODO: confirm with Phoenix
+
+# The July 2023 rush month, shown as a feature rather than hidden.
+RUSH_MONTH = "2023-07"
+
+# ---------------------------------------------------------------------------
+# Reproducibility
+# ---------------------------------------------------------------------------
+RANDOM_SEED = 20231101  # fixed seed for randomization inference / bootstraps
+
+# ---------------------------------------------------------------------------
+# China HS8 export codes (treated and comparison)
+# ---------------------------------------------------------------------------
+# Source: Thesis proposal (FINAL), section 4.1, which transcribes MOFCOM & GACC
+# Announcement No. 23 of 2023 via the Deloitte China (2023) code table. The
+# proposal is authoritative per the PRD. Germanium oxides (HS 28256000) are
+# excluded in the proposal because that line is mostly zirconium dioxide.
+#
+# NOTE / OPEN ITEM: the PRD says the China export extract contains 8 HS8 codes.
+# The proposal lists 7 (below). The 8th code will be identified from the actual
+# export file when Phoenix supplies it, and flagged NEEDS_REVIEW in Phase 3.
+# Do not guess it here.
+HS8_MAPPING = {
+    # hs8:        (metal,              group,                  flow_family)
+    "81129210": ("germanium",          "treated",              "unwrought"),
+    "81129290": ("gallium",            "treated",              "unwrought"),
+    "81129910": ("germanium",          "treated",              "wrought"),
+    "81129990": ("gallium",            "treated",              "wrought"),
+    "81041100": ("magnesium",          "comparison_main",      "unwrought"),
+    "81129230": ("indium",             "comparison_secondary", "unwrought"),
+    "81129930": ("indium",             "comparison_secondary", "wrought"),
+}
+
+TREATED_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "treated"]
+COMPARISON_HS8 = [c for c, v in HS8_MAPPING.items() if v[1].startswith("comparison")]
+
+# ---------------------------------------------------------------------------
+# Comtrade importer files (HS6 bundles) — Analyses B and C
+# ---------------------------------------------------------------------------
+# These are importers' imports (flow = Import), four reporters, monthly. The
+# HS6 codes bundle several metals, so they are a cross-check for the metals
+# work and the main source for the fibre check.
+REPORTERS = ["DEU", "JPN", "KOR", "USA"]
+WORLD_PARTNER = "W00"   # Comtrade code for the world total
+CHINA_PARTNER = "CHN"
+
+# key -> (hs6 code, human label, role)
+COMTRADE_PRODUCTS = {
+    "unwrought_gage": ("811292", "Unwrought Ga, Ge, In, Nb, V", "treated_bundle"),
+    "wrought_gage":   ("811299", "Articles of Ga, Ge, In, Nb, V", "treated_bundle"),
+    "magnesium":      ("810411", "Unwrought magnesium", "comparison"),
+    "fibre_cable":    ("854470", "Insulated conductors / optical fibre cable", "fibre"),
+    "optical_fibre":  ("900110", "Optical fibres and bundles", "fibre"),
+}
+
+# ---------------------------------------------------------------------------
+# Raw file map
+# ---------------------------------------------------------------------------
+# The raw Comtrade downloads arrived as one CSV per product per year (2021-2026)
+# with product-name filenames rather than the single consolidated files named
+# in the PRD. Cleaning consolidates them. Raw files are read-only and never
+# edited in place.
+RAW_YEARS = [2021, 2022, 2023, 2024, 2025, 2026]
+
+# product key -> filename stem (a year and ".csv" are appended)
+RAW_FILE_STEMS = {
+    "unwrought_gage": "Unwrought Gallium & Germanium Trade Data All of",
+    "wrought_gage":   "Wrought Gallium & Germanium Trade Data All of",
+    "magnesium":      "Unwrought Magnesium Trade Data All of",
+    "fibre_cable":    "Optical Fibres Cables Trade Data All of",
+    "optical_fibre":  "Optical Fibres & Bundles Trade Data All of",
+}
+
+# China's HS8 export extract. Phoenix will supply this; it is the main dataset
+# for Analysis A. Leave the expected name here so downstream scripts can look
+# for it and fail loudly with a clear message if it is absent.
+CHINA_EXPORT_FILE = "export_control_metals_2021_202608.csv"
+
+# Assumed units (to be VERIFIED in the audit, not trusted):
+#   Comtrade primaryValue -> US dollars; netWgt -> kilograms.
+#   China export value/quantity units -> unconfirmed until the file arrives.
+ASSUMED_VALUE_UNIT = "USD"
+ASSUMED_WEIGHT_UNIT = "kg"
+
+# ---------------------------------------------------------------------------
+# Zero / log handling (default for the main specification)
+# ---------------------------------------------------------------------------
+# Default: log of positive values only in the main spec; PPML on levels and
+# log(1 + x) as robustness. Confirm before changing (PRD Phase 2).
+ZERO_RULE = "drop_nonpositive_for_log"
+
+
+def raw_files_for(product_key: str) -> list[Path]:
+    """Return the list of raw yearly CSV paths for a Comtrade product key."""
+    stem = RAW_FILE_STEMS[product_key]
+    return [DATA_RAW / f"{stem} {year}.csv" for year in RAW_YEARS]
+
+
+def _summary() -> str:
+    lines = []
+    lines.append("=" * 68)
+    lines.append("THESIS CONFIG: China's gallium & germanium export controls")
+    lines.append("=" * 68)
+    lines.append(f"Repo root            : {ROOT}")
+    lines.append("")
+    lines.append(f"Sample window        : {SAMPLE_START} to {SAMPLE_END} "
+                 "(47 months)")
+    lines.append(f"  Pre  period        : {SAMPLE_START} to {PRE_END} (31 months)")
+    lines.append(f"  Post period        : {POST_START} to {SAMPLE_END} (16 months)")
+    lines.append(f"Announcement date    : {ANNOUNCEMENT_DATE}")
+    lines.append(f"Effective date       : {EFFECTIVE_DATE}")
+    lines.append(f"Event month (k=0)    : {EVENT_MONTH}")
+    lines.append(f"Export rush month    : {RUSH_MONTH}")
+    lines.append(f"Event-study ref month: {EVENT_STUDY_REF_MONTH} (unconfirmed)")
+    lines.append(f"Random seed          : {RANDOM_SEED}")
+    lines.append("")
+    lines.append("China HS8 codes (from proposal, section 4.1):")
+    for hs8, (metal, group, fam) in HS8_MAPPING.items():
+        lines.append(f"  {hs8}  {group:<22} {metal:<10} ({fam})")
+    lines.append("  [8th HS8 code pending the actual export file: NEEDS_REVIEW]")
+    lines.append("")
+    lines.append(f"Comtrade reporters   : {', '.join(REPORTERS)}")
+    lines.append("Comtrade HS6 products:")
+    for key, (hs6, label, role) in COMTRADE_PRODUCTS.items():
+        lines.append(f"  {hs6}  {key:<15} {role:<15} {label}")
+    lines.append("")
+    lines.append("Raw files present in data/raw/:")
+    missing = 0
+    for key in RAW_FILE_STEMS:
+        for path in raw_files_for(key):
+            mark = "ok " if path.exists() else "MISSING"
+            if not path.exists():
+                missing += 1
+            lines.append(f"  [{mark}] {path.name}")
+    china_path = DATA_RAW / CHINA_EXPORT_FILE
+    mark = "ok " if china_path.exists() else "MISSING (Phoenix to supply)"
+    lines.append(f"  [{mark}] {CHINA_EXPORT_FILE}  <-- main Analysis A dataset")
+    lines.append("")
+    lines.append(f"Comtrade raw files missing: {missing} of "
+                 f"{len(RAW_FILE_STEMS) * len(RAW_YEARS)}")
+    lines.append("=" * 68)
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    print(_summary())

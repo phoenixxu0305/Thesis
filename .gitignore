@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS
+.DS_Store
+
+# Data: keep raw and processed out of git by default (large, and raw is
+# read-only source material). Remove these lines if you want them versioned.
+data/raw/*.csv
+data/raw/*.dta
+data/processed/*
+
+# Keep directory placeholders
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Outputs are regenerated from scripts; ignore by default.
+output/tables/*
+output/figures/*
+output/logs/*
+!output/**/.gitkeep
