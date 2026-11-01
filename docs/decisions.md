@@ -46,6 +46,54 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-01 — Phase 1 data audit
+
+Full report: `output/logs/audit_report.md`. Figure:
+`output/figures/01_china_exports_by_hs8.png`. Each PRD section-4 issue and the
+**proposed** handling (awaiting Phoenix's approval before Phase 2):
+
+- **Parsing trap (new, important).** The raw Comtrade CSVs have 47 header
+  columns but 48 fields per row (trailing comma). Read naively, pandas uses the
+  first column as an index and shifts every column left by one, silently
+  corrupting everything. Fixed in `src/io_utils.py` by reading with
+  `index_col=False, encoding='utf-8-sig'` and dropping the empty trailing
+  column. All downstream reads go through this loader.
+- **Config made importable.** Moved constants from `00_config.py` into
+  `config.py`; `00_config.py` is now a thin runnable wrapper. Reason: a module
+  name cannot start with a digit, so `import 00_config` is impossible.
+- **China zero/missing months (PRD).** Within the window, treated unwrought
+  germanium (81129210) is present in only 24/47 months and unwrought gallium
+  (81129290) in 40/47; other treated codes near-complete. Zero-quantity rows:
+  108 in window (197 full). Zero-value rows: 0. *Proposed:* main spec uses log
+  of positive values; missing months are genuine (no export), handled by the
+  zero rule in Phase 2; PPML and log(1+x) as robustness.
+- **China quantity units (PRD).** No unit column. Implied unit values
+  (value/quantity) are plausible as **USD per kg** for every code (magnesium
+  ~3, germanium oxide median ~8, Ga/Ge metals hundreds-to-thousands). No code
+  looks like tonnes. *Proposed:* treat value in USD, quantity in kg; still flag
+  as an assumption. Do not compute unit values for the 108 zero-quantity rows.
+- **China duplicates / country-iso3.** No duplicate (hs8,year,month,iso3) keys;
+  every numeric country code maps to one iso3. No action.
+- **Korea gap (PRD).** KOR is complete (47/47) for every product **inside the
+  window**. The only missing KOR months are 2026-01..2026-08, outside the
+  window. *Conclusion:* does not affect any analysis.
+- **W00 reconciliation (PRD).** For all five products, the partner sum equals
+  the W00 world total to within <1% in every reporter-month (median gap 0).
+  *Proposed:* use W00 as the import denominator for China's share in B/C.
+- **Comtrade duplicates (PRD).** No duplicate
+  (reporter,partner,hs6,ym,flow) keys. No action.
+- **Estimated weights (PRD).** Share of rows with estimated net weight: 810411
+  22%, 811299 19%, 900110 18%, 854470 14%, 811292 10%. *Proposed:* B/C use
+  trade value (little affected) as the headline; weight-based shares as a
+  cross-check; exclude estimated weights in a robustness run.
+- **HS revision (PRD).** All five products switch H5 (2021) -> H6 (2022+), i.e.
+  the HS2017->HS2022 revision, not just 900110. Because 2021 is pre-treatment,
+  the break sits in the pre-period. *Proposed:* confirm each 6-digit heading's
+  scope is continuous across H5/H6 in Phase 2; mark the 2021/2022 step on the
+  Analysis C charts.
+- **Units/signs (Comtrade).** Quantity unit kg; no negative or missing
+  primaryValue; trade value = primaryValue (cif) in USD. No action.
+
 ## 2026-11-01 — China HS8 export file delivered
 
 Phoenix exported `export_control_metals_2021_202608.csv` (and a `.dta` copy)
