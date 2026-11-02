@@ -110,7 +110,16 @@ COMTRADE_PRODUCTS = {
     "magnesium":      ("810411", "Unwrought magnesium", "comparison"),
     "fibre_cable":    ("854470", "Insulated conductors / optical fibre cable", "fibre"),
     "optical_fibre":  ("900110", "Optical fibres and bundles", "fibre"),
+    # Analysis C placebo, pending Prof. Ma's approval (docs/decisions.md).
+    "placebo_with_connectors": ("854442", "Insulated conductors, up to 1000 V, with connectors", "placebo"),
+    "placebo_no_connectors":   ("854449", "Insulated conductors, up to 1000 V, no connectors", "placebo"),
 }
+
+FIBRE_HS6 = [v[0] for v in COMTRADE_PRODUCTS.values() if v[2] == "fibre"]
+PLACEBO_HS6 = [v[0] for v in COMTRADE_PRODUCTS.values() if v[2] == "placebo"]
+
+# All five original products switch from H5 to H6 here; the placebos do too.
+HS_BREAK_MONTH = "2022-01"
 
 # ---------------------------------------------------------------------------
 # Raw file map
@@ -121,6 +130,9 @@ COMTRADE_PRODUCTS = {
 # edited in place.
 RAW_YEARS = [2021, 2022, 2023, 2024, 2025, 2026]
 
+# The placebo files were supplied for 2021-2024 only, enough for the window.
+PLACEBO_RAW_YEARS = [2021, 2022, 2023, 2024]
+
 # product key -> filename stem (a year and ".csv" are appended)
 RAW_FILE_STEMS = {
     "unwrought_gage": "Unwrought Gallium & Germanium Trade Data All of",
@@ -128,6 +140,8 @@ RAW_FILE_STEMS = {
     "magnesium":      "Unwrought Magnesium Trade Data All of",
     "fibre_cable":    "Optical Fibres Cables Trade Data All of",
     "optical_fibre":  "Optical Fibres & Bundles Trade Data All of",
+    "placebo_with_connectors": "Insulated Conductors",
+    "placebo_no_connectors":   "Insulated Electric Conductors",
 }
 
 # China's HS8 export extract. Phoenix will supply this; it is the main dataset
@@ -152,7 +166,9 @@ ZERO_RULE = "drop_nonpositive_for_log"
 def raw_files_for(product_key: str) -> list[Path]:
     """Return the list of raw yearly CSV paths for a Comtrade product key."""
     stem = RAW_FILE_STEMS[product_key]
-    return [DATA_RAW / f"{stem} {year}.csv" for year in RAW_YEARS]
+    years = (PLACEBO_RAW_YEARS if COMTRADE_PRODUCTS[product_key][2] == "placebo"
+             else RAW_YEARS)
+    return [DATA_RAW / f"{stem} {year}.csv" for year in years]
 
 
 def _summary() -> str:
@@ -194,8 +210,8 @@ def _summary() -> str:
     mark = "ok " if china_path.exists() else "MISSING (Phoenix to supply)"
     lines.append(f"  [{mark}] {CHINA_EXPORT_FILE}  <-- main Analysis A dataset")
     lines.append("")
-    lines.append(f"Comtrade raw files missing: {missing} of "
-                 f"{len(RAW_FILE_STEMS) * len(RAW_YEARS)}")
+    n_files = sum(len(raw_files_for(key)) for key in RAW_FILE_STEMS)
+    lines.append(f"Comtrade raw files missing: {missing} of {n_files}")
     lines.append("=" * 68)
     return "\n".join(lines)
 

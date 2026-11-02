@@ -164,8 +164,9 @@ def check_hs_continuity() -> None:
         h5 = descs.get("H5", "")
         h6 = descs.get("H6", "")
         same = (h5.strip().lower() == h6.strip().lower())
+        # Full text: the two placebo codes only differ after character 60.
         rows.append({"hs6": hs6, "identical_text": same,
-                     "H5_desc": h5[:60], "H6_desc": h6[:60]})
+                     "H5_desc": h5, "H6_desc": h6})
     tab = pd.DataFrame(rows)
     log(tab.to_markdown(index=False))
     log("")
@@ -176,6 +177,10 @@ def check_hs_continuity() -> None:
         "continuous; the 2021-to-2022 step is a classification-label change "
         "only. This is the reassuring part for **Analysis C**, whose products "
         "(900110, 854470) are unaffected.")
+    log("- **Placebo codes (854442, 854449): identical H5 and H6 text**, and no "
+        "level step in world import value across the break. Scope is treated as "
+        "continuous. This rests on the Comtrade descriptions; the WCO HS 2017 to "
+        "2022 correlation table has not been read for these rows.")
     log("- **Ga/Ge bundles (811292, 811299): scope changed.** In H5 (2021) the "
         "heading also covered **hafnium and rhenium**; in H6 (2022+) both were "
         "removed (they received their own codes), leaving Ga, Ge, indium, "

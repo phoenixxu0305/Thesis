@@ -136,11 +136,15 @@ def china_exports_to_importers() -> tuple[pd.DataFrame, pd.DataFrame]:
         pre = g[(g["ym"] >= PRE[0]) & (g["ym"] <= PRE[1])]
         post = g[(g["ym"] >= POST[0]) & (g["ym"] <= POST[1])]
         pv, qv = pre["value"].sum(), post["value"].sum()
+        # Pre is 31 months and post is 16, so only the monthly averages compare.
+        pm, qm = pv / len(pre), qv / len(post)
         rows.append(dict(
             iso3=iso,
             pre_value_usd_m=round(pv / 1e6, 2),
             post_value_usd_m=round(qv / 1e6, 2),
-            pct_change=round(100 * (qv - pv) / pv, 1) if pv > 0 else np.nan,
+            pre_usd_m_per_month=round(pm / 1e6, 3),
+            post_usd_m_per_month=round(qm / 1e6, 3),
+            pct_change_per_month=round(100 * (qm - pm) / pm, 1) if pm > 0 else np.nan,
             active_months_pre=int((pre["value"] > 0).sum()),
             active_months_post=int((post["value"] > 0).sum())))
     return pd.DataFrame(rows), series
@@ -233,7 +237,8 @@ def _fmt_exports_md(ex: pd.DataFrame) -> str:
             "Clean treated codes only (no bundle), summed over the four "
             "controlled HS8 codes, by destination. Pre = 2021-01 to 2023-07, "
             "post = 2023-08 to 2024-11. This says directly whether shipments to "
-            "each importer stopped.\n\n"
+            "each importer stopped. Pre is 31 months and post is 16, so compare "
+            "the per-month columns, not the totals.\n\n"
             + ex.to_markdown(index=False) + "\n\n"
             "Note: the United States received zero controlled Ga/Ge from China in "
             "all 16 post-months, while still importing magnesium, indium and "

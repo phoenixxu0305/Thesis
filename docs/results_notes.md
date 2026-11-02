@@ -109,8 +109,10 @@ post 2023-08 to 2024-11):
   are other metals in the bundle.
 - Articles bundle (811299): Japan fell sharply, from 68.2% to 27.3% (-41.0pp),
   while Korea rose from 43.5% to 74.1% (+30.6pp). These markets are small
-  (Japan's world imports roughly halved from $61m to $30m), so part of the swing
-  is volatility in a thin market.
+  (Japan's world imports were about $1.9m a month before and after), so part of
+  the swing is volatility in a thin market. Correction, 2 November 2026: an
+  earlier version said Japan's imports roughly halved from $61m to $30m. Those
+  were totals over 31 and 16 months, so that was wrong.
 - Magnesium, the comparison, is almost flat for every importer (Japan and Korea
   near 99% throughout), which is the expected stable baseline.
 
@@ -125,21 +127,28 @@ Source: `analysis_b_china_exports_to_importers.csv`, figure
 codes by destination, so it says directly whether shipments to each importer
 stopped, without the bundle problem.
 
-Controlled gallium and germanium exports from China, pre vs post:
+Controlled gallium and germanium exports from China, pre vs post, as a monthly
+average. The pre period is 31 months and the post period is 16, so totals cannot
+be compared. Correction, 2 November 2026: an earlier version gave changes in
+totals (-57%, -80%, -51%), which overstated the falls for Germany, Japan and
+Korea. The United States figure is unaffected.
 
-- Germany: $46.3m to $19.7m (-57%), active months 31 to 14.
-- Japan: $38.3m to $7.8m (-80%), active months 31 to 11.
-- Korea: $5.0m to $2.4m (-51%), active months 31 to 13.
-- United States: $17.1m to $0.0m (-100%), active months 29 to 0.
+- Germany: $1.49m to $1.23m a month (-18%), active months 31 to 14.
+- Japan: $1.23m to $0.49m a month (-60%), active months 31 to 11.
+- Korea: $0.16m to $0.15m a month (-5%), active months 31 to 13.
+- United States: $0.55m to $0.00m a month (-100%), active months 29 to 0.
 
 The United States is the clean case. China shipped no controlled gallium or
 germanium to the US in any of the 16 post-months, while it continued to ship
 magnesium, indium and germanium oxide to the US over the same period (verified
 against the raw file, guarded by a test). So the stop is specific to the
 controlled metals and specific to the US, and it predates the December 2024 US
-ban by more than a year. For Germany, Japan and Korea the controlled flow fell
-but did not stop, and partly resumed. This is the most direct evidence in the
-thesis that the controls bit, and that they bit the US hardest.
+ban by more than a year. For the others the picture differs. Japan's monthly
+flow fell clearly. Germany's fell modestly. Korea's monthly average barely
+moved, although shipments became less regular, with trade in 13 of 16 post
+months. The post period also follows the July 2023 rush, which sits in the pre
+period and raises its average. This is the most direct evidence in the thesis
+that the controls bit, and that they bit the US hardest.
 
 ### Mirror check
 
@@ -156,10 +165,10 @@ China values exports closer to FOB. I report it as a suggestive signal only.
 ## Analysis C: optical fibre
 
 Source: `src/06_analysis_c.py`. Tables `output/tables/analysis_c_fibre_*.csv`;
-figures `output/figures/06_share_*.png`. Descriptive, no causal language. There
-is no comparison group and fibre prices are not observed, so a change in the
-chart does not prove the controls caused it, and a flat chart would not prove
-they had no effect.
+figures `output/figures/06_share_*.png`. Descriptive, no causal language. Fibre
+prices are not observed, so a change in the chart does not prove the controls
+caused it, and a flat chart would not prove they had no effect. The placebo
+comparison below is pending Prof. Ma's approval.
 
 China's share of import value, pre vs post (`analysis_c_fibre_prepost.csv`):
 
@@ -171,23 +180,114 @@ China's share of import value, pre vs post (`analysis_c_fibre_prepost.csv`):
 
 So in optical fibre the clearest moves are the United States and Korea buying
 less from China, and in fibre cable it is Germany. These are descriptions, not
-effects of the controls. Germanium is a small part of fibre cost, there is no
-control group, and the same period saw broad US and China technology tension, so
-the fibre shifts cannot be attributed to the gallium and germanium controls.
+effects of the controls. Germanium is a small part of fibre cost, and the same
+period saw broad US and China technology tension, so the fibre shifts cannot be
+attributed to the gallium and germanium controls.
 
 **Germanium share of fibre cost (theta): placeholder.** The proposal's
 pass-through sketch needs germanium's share of fibre cost. No verified figure is
 available yet, so it is left blank and the calculation is not run. Awaiting a
 source from Prof. Ma (question 7).
 
+### Placebo comparison (pending Prof. Ma's approval)
+
+Source: `src/06_analysis_c.py`. Tables `analysis_c_placebo_comparison.csv/.md`
+and `analysis_c_placebo_timeseries.csv`; figures
+`output/figures/06_placebo_{DEU,JPN,KOR,USA}.png`. Descriptive, with no
+statistical test. Nothing here should go into the thesis as a result until
+Prof. Ma has approved the placebo.
+
+The question is simple. If fibre's move away from China were specific to fibre,
+it should look different from similar products that contain no germanium. The
+placebos were fixed in advance as 854442 and 854449, low-voltage insulated
+conductors with and without connectors. Both are reported whatever they show.
+The HS text does not say copper. That description is ours. Fibre stays 900110
+and 854470, with the same importers, window and event month.
+
+Change in China's share of import value, percentage points, post minus pre
+(`analysis_c_placebo_comparison.csv`, column `d_share_pp`):
+
+| Importer | 900110 fibre | 854470 fibre cable | 854442 placebo | 854449 placebo |
+|---|---:|---:|---:|---:|
+| Germany | -3.5 | -7.8 | -1.0 | +0.5 |
+| Japan | +0.5 | -0.1 | -2.2 | -3.8 |
+| South Korea | -9.0 | +0.6 | -4.4 | +3.1 |
+| United States | -11.5 | +1.2 | -4.2 | -1.1 |
+
+The rule, set before this table was computed, was that a fibre code stands out
+for an importer only if its change is larger in absolute size than both
+placebos. Four of the eight pairs pass: 900110 in Germany, Korea and the US, and
+854470 in Germany. The other four do not. In Japan, and for fibre cable in Korea
+and the US, fibre does not look different from the placebo. In Japan the
+placebos moved more than fibre did.
+
+Passing the rule is weak evidence, and only part of it survives a closer look:
+
+- **Timing.** The monthly shares (`analysis_c_placebo_timeseries.csv`) show that
+  three of the four falls came before the controls, and before the 3 July 2023
+  announcement. US 900110 dropped from 24.2% in May 2023 to 6.5% in June. Korea
+  900110 dropped from 51.2% in April to 24.3% in May. Germany 900110 dropped from
+  13.8% in May to 3.0% in June. Only Germany's fibre cable falls after the event
+  (35.1% in July, 22.3% in August, 15.7% in September). The trailing 3-month
+  average on the charts spreads these moves out by up to two months.
+- **Noise.** Fibre shares jump around far more than the placebo shares. The
+  standard deviation of the monthly share before the event is 13.0pp for Korea
+  900110, against 2.9pp and 5.0pp for its placebos. Korea's 9.0pp fall is smaller
+  than a typical monthly swing, and its share was back at 61.1% in the first half
+  of 2024. Germany's 3.5pp fall in 900110 is about one monthly standard deviation.
+- **Market size.** Fibre markets are small, for example Korea's 900110 at about
+  $4m a month against $69m for 854442. Thin markets swing more for that reason
+  alone, so a larger change in pp is partly built in by the rule.
+- **Weight shares disagree in places.** Korea 900110 is -9.0pp by value but +2.2pp
+  by weight. Germany 854470 agrees in direction (-15.7pp by weight). Japan 854470
+  is flat by value but -10.1pp by weight. US fibre has no W00 weight, so it cannot
+  be checked, and weight shares use fewer months for Germany 854449 (26 pre, 12
+  post).
+- **The placebos are not flat.** China's share of US 854442 imports fell 4.2pp,
+  and Korea's fell 4.4pp, with no germanium involved. For the US most of that had
+  already happened: the change against the last 12 pre months is only -1.3pp.
+
+The honest summary is that fibre does not look consistently different from the
+placebo. Two series hold up best. US 900110 shows the largest fall of any series
+and stays low for the whole post period (-12.7pp against the last 12 pre months,
+versus -1.3pp and -0.2pp for its placebos), but the fall happened in June 2023,
+before the announcement. Germany 854470 falls after the event, by value and by
+weight, but it is one series for one importer, and fibre cable did not move in
+the other three. Neither pattern can be tied to the controls.
+
 ### What this can and cannot say for data-center hardware
 
 The metals evidence (Analysis A and the direct export check in Analysis B) shows
 China's controlled gallium and germanium exports fell and, for the US, stopped.
-The fibre evidence here shows some importers bought less fibre from China after
-the controls, most visibly the US in optical fibre. Linking the two is
-reasonable to raise but not to assert: the fibre shifts are small, uncontrolled,
-and coincide with other events. The honest statement for the data-center
+The fibre evidence here shows some importers bought less fibre from China in the
+post period, most visibly the US in optical fibre, but that drop came in June
+2023, before the announcement. Linking the two is reasonable to raise but not to
+assert: the fibre shifts are noisy, not consistently different from the placebo
+(pending Prof. Ma's approval), and coincide with other events. The honest statement for the data-center
 hardware section is that the upstream shock is clear while the downstream fibre
 signal is weak and ambiguous, which is itself consistent with germanium being a
 minor cost share and buyers drawing on inventories.
+
+## Separate checks: China's exports and the August 2023 zeros
+
+Both already existed. They were rerun on 2 November 2026 against the raw file.
+
+**China's own HS8 exports to the four importers.** See "China's own exports to
+the four importers" under Analysis B, which now uses monthly averages
+(`analysis_b_china_exports_to_importers.csv`). Germany -18%, Japan -60%, Korea
+-5%, United States -100%. China shipped no controlled code to the US after July
+2023, through the end of the file in August 2026.
+
+**The August 2023 zeros.** They are real in China's data, not a gap in the file.
+The month has 82 rows, and magnesium, indium and germanium oxide all trade
+normally. Zero rows for one code would mean little, because unwrought germanium
+(81129210) is zero in 12 of the 31 pre months and unwrought gallium (81129290) in
+2. What is unusual is all four being zero together, which happens in August 2023
+and in no other month of the 47 (guarded by a test in `tests/test_panels.py`).
+Wrought germanium returns in September 2023 with only $1,520. Importers still
+report imports from China under the bundles 811292 and 811299 in August 2023.
+This does not contradict the zeros, because those bundles include other metals
+and shipments take time to arrive, but it means the importer data cannot confirm
+them independently. One limit remains: the file cannot rule out a reporting
+choice by Chinese customs for those codes, although the later resumption and the
+normal trade in the other codes argue against it.

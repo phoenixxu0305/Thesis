@@ -46,6 +46,68 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-02 - Analysis C placebo comparison (PENDING PROF. MA'S APPROVAL)
+
+Requested by Phoenix. Everything in this entry is pending Prof. Ma's approval.
+Built by `src/06_analysis_c.py`. Tables `analysis_c_placebo_*`; figures
+`06_placebo_{DEU,JPN,KOR,USA}.png`. Descriptive, no causal language.
+
+- **Pre-specified, not changed.** Placebos 854442 and 854449, both reported
+  whatever they show. Fibre stays 900110 and 854470. Same importers, window and
+  event month. December 2024 is in the new files and is trimmed by the window.
+- **Validation passed** (`audit_report.md` Part C, `tests/test_placebo.py`): 48
+  months per reporter and code, imports only, W00 in every month, partner value
+  sums match W00, no duplicates, H5 for 2021 and H6 after, and every file's
+  `cmdCode` matches its file name. No rows dropped.
+- **HS scope.** H5 and H6 description text is identical for both codes, and
+  world import value shows no step at the break, so scope is treated as
+  continuous. The WCO HS 2017 to 2022 correlation table was not read for these
+  rows, so this rests on the Comtrade descriptions, as it did for the fibre codes.
+- **Weight gap found, value unaffected.** W00 `netWgt` is blank or zero in 12 of
+  384 reporter-months (DEU 854449 nine, KOR 854449 two, DEU 854442 one). Rows are
+  kept. Those months are left out of weight shares and unit values only, because
+  the value from a weightless month would otherwise inflate them. `prepost()` was
+  changed to do this; fibre unit values are unchanged because no fibre importer
+  has a partial gap.
+- **Stands-out rule fixed before the table was computed.** A fibre code stands
+  out for an importer only if its absolute value-share change is larger than
+  that of both placebos. Result: 4 of 8 pairs (900110 DEU, KOR, USA; 854470 DEU).
+- **Added descriptive columns.** Change against the last 12 pre months, monthly
+  share standard deviation, and world imports per month. They were added after
+  seeing the headline table, to check it, and do not alter the rule.
+- **Tried and dropped.** A fake-event-date comparison inside the pre period was
+  tried once. It was not pre-specified and flagged placebos and fibre about
+  equally often, so it is not reported.
+- **Read.** Fibre does not look consistently different from the placebo. All
+  three 900110 falls came before the 3 July 2023 announcement. Only 854470 in
+  Germany falls after the event.
+- **Phase 7 instruction.** Fold this placebo into the fibre placebo check. Phase
+  7 has not started.
+- **Housekeeping.** New raw files set read-only, as for earlier deliveries. Repo
+  moved from `~/thesis` to `~/Desktop/thesis`; `.venv/bin/python` still works but
+  the console scripts and `activate` still point at the old path, so tools run
+  through `python -m`.
+
+## 2026-11-02 - Corrections to Phase 5 found while rerunning the checks
+
+- **China exports table compared totals over unequal periods** (31 and 16
+  months). The Phase 5 changes (DEU -57%, JPN -80%, KOR -51%) overstate the
+  falls. Replaced `pct_change` with `pct_change_per_month`: DEU -17.5%, JPN
+  -60.3%, KOR -5.3%, USA -100%. `results_notes.md` corrected. The Phase 5 entry
+  below is left as the historical record.
+- **Same error in a note.** "Japan's imports halved from $61m to $30m" (811299)
+  was totals; per month it is $1.96m to $1.86m. Corrected.
+- **Open, not fixed: Analysis B weight shares.** `prepost_table` in
+  `05_analysis_b.py` counts China's weight in months with no W00 weight, so Korea
+  magnesium shows a weight share of 137% (99.8% with those months left out). The
+  fix was not in this request, so the output is unchanged. No note quotes a
+  weight share, and value shares are unaffected. Fix before any weight share from
+  Analysis B is used.
+- **Note on Analysis C.** `world_value_usd_m` in `analysis_c_fibre_prepost` is
+  also a period total. Its Markdown table now says so.
+- **August 2023 zeros rechecked and upheld**, with a stronger test: it is the
+  only one of the 47 months in which all four treated codes are zero.
+
 ## 2026-11-02 — Phase 6 Analysis C (optical fibre)
 
 Built by `src/06_analysis_c.py`. Tables `analysis_c_fibre_*`; figures

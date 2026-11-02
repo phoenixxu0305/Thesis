@@ -67,6 +67,9 @@ scripts exist (later phases).
 - **Comtrade importer files** (5 products x 6 years, 2021-2026) for DEU, JPN,
   KOR, USA. Present in `data/raw/`. Used for Analyses B and C and as a
   cross-check for A.
+- **Placebo importer files** (854442 and 854449, 2021-2024) for the same four
+  reporters, used in the Analysis C placebo comparison, which is pending Prof.
+  Ma's approval.
 - **China HS8 export extract** (`export_control_metals_2021_202608.csv`) — the
   main dataset for Analysis A. Not yet supplied; drop it into `data/raw/` when
   available. Scripts look for it by name and fail with a clear message if absent.

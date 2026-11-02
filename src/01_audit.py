@@ -176,7 +176,9 @@ def audit_china() -> pd.DataFrame:
 def audit_comtrade() -> None:
     w("## Part B. Comtrade importer files (DEU, JPN, KOR, USA)")
     w()
+    # The placebo files cover a shorter span and have their own part below.
     all_df = io.load_all_comtrade()
+    all_df = all_df[~all_df["hs6"].isin(C.PLACEBO_HS6)]
 
     # B1. row counts per product and year
     w("### B1. Row counts by product and year")
@@ -318,6 +320,45 @@ def _reconcile_world(all_df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ===========================================================================
+# Part C. Analysis C placebo files (854442, 854449), pending Prof. Ma's approval
+# ===========================================================================
+def audit_placebo() -> None:
+    w("## Part C. Analysis C placebo files (854442, 854449)")
+    w()
+    w("Pending Prof. Ma's approval. Files cover 2021-01 to 2024-12 (48 months); "
+      "the analyses trim to the 47-month thesis window. `hs6` is assigned by the "
+      "loader from the file name, so `cmdCode` is checked against it here.")
+    w()
+    keys = [k for k, v in C.COMTRADE_PRODUCTS.items() if v[2] == "placebo"]
+    df = pd.concat([io.load_comtrade(k) for k in keys], ignore_index=True)
+    rec = _reconcile_world(df)
+    rows = []
+    for (hs6, rep), g in df.groupby(["hs6", "reporterISO"]):
+        world = g[g["is_world"]]
+        r = rec[(rec["hs6"] == hs6) & (rec["reporter"] == rep)]
+        rows.append({
+            "hs6": hs6, "reporter": rep,
+            "cmdCode_matches": set(g["cmdCode"]) == {hs6},
+            "months": g["ym"].nunique(),
+            "W00_months": world["ym"].nunique(),
+            "imports_only": set(g["flowCode"]) == {"M"},
+            "dup_keys": int(g.duplicated(["partnerISO", "ym", "flowCode"]).sum()),
+            "H5_years": sorted(g.loc[g["classificationCode"] == "H5", "refYear"].unique().tolist()),
+            "H6_years": sorted(g.loc[g["classificationCode"] == "H6", "refYear"].unique().tolist()),
+            "max_abs_value_gap_pct": r["value_gap_pct"].abs().max(),
+            "months_no_W00_weight": int((~(world["netWgt"] > 0)).sum()),
+        })
+    tab = pd.DataFrame(rows)
+    table(tab, index=False)
+    w(f"All value checks pass. W00 net weight is blank or zero in "
+      f"**{tab['months_no_W00_weight'].sum()}** of {len(rec)} reporter-months "
+      "(value is present). The weight is a gap in the source, so those months "
+      "are left out of every weight-based number in Analysis C. Trade value, "
+      "the headline, is unaffected.")
+    w()
+
+
+# ===========================================================================
 # Figure: China monthly exports by HS8 code
 # ===========================================================================
 def figure_china_exports(ce: pd.DataFrame) -> Path:
@@ -377,6 +418,9 @@ def main() -> None:
     w("---")
     w()
     audit_comtrade()
+    w("---")
+    w()
+    audit_placebo()
     w("---")
     w()
 

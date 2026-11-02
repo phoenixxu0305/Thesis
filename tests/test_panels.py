@@ -127,3 +127,11 @@ def test_us_treated_exports_stop_is_real():
     assert treated["value"].sum() == 0, "US treated Ga/Ge imports should be zero post"
     assert non_treated["value"].sum() > 0, \
         "US must still import non-treated codes post, else it is a data gap"
+
+
+def test_august2023_is_the_only_month_all_treated_codes_are_zero(p1):
+    """Unwrought germanium is often zero, so one zero code proves little. The
+    month is unusual because all four are zero together, and only then."""
+    t = p1[p1["group"] == "treated"]
+    all_zero = t.groupby("ym")["value"].sum().eq(0)
+    assert all_zero[all_zero].index.tolist() == [202308]
