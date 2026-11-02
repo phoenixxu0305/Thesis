@@ -46,6 +46,24 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-02 — Phase 6 Analysis C (optical fibre)
+
+Built by `src/06_analysis_c.py`. Tables `analysis_c_fibre_*`; figures
+`06_share_*.png`. Descriptive, non-causal, germanium-cost figure left blank.
+
+- China fibre share pre/post (value): optical fibre (900110) USA 15.7->4.2,
+  KOR 60.9->51.8, DEU 9.8->6.2, JPN flat; fibre cable (854470) DEU 25.0->17.2,
+  others ~flat.
+- Unit values shown with and without estimated-weight rows (weights 14-18%
+  estimated for fibre); trade value is the primary measure.
+- H5->H6 label change marked on charts at 2022-01; scope continuous for these
+  headings (checked in Phase 2), so comparable.
+- **theta (germanium share of fibre cost) left as a labelled PLACEHOLDER**; no
+  number invented, pass-through not computed (awaiting Prof. Ma, question 7).
+- Framing: upstream shock clear; downstream fibre signal weak and ambiguous,
+  explicitly not attributed to the controls (no control group, germanium a minor
+  cost share, concurrent US-China tech tension).
+
 ## 2026-11-02 — Phase 5 Analysis B (China import shares)
 
 Built by `src/05_analysis_b.py`. Tables `analysis_b_*.csv/.md`; figures

@@ -152,3 +152,42 @@ reported imports from China. This is consistent with rerouting through third
 countries, but it is confounded: China's clean codes exclude niobium and
 vanadium that the importer bundle includes, and importers value imports CIF while
 China values exports closer to FOB. I report it as a suggestive signal only.
+
+## Analysis C: optical fibre
+
+Source: `src/06_analysis_c.py`. Tables `output/tables/analysis_c_fibre_*.csv`;
+figures `output/figures/06_share_*.png`. Descriptive, no causal language. There
+is no comparison group and fibre prices are not observed, so a change in the
+chart does not prove the controls caused it, and a flat chart would not prove
+they had no effect.
+
+China's share of import value, pre vs post (`analysis_c_fibre_prepost.csv`):
+
+- Optical fibre (900110): the United States fell from 15.7% to 4.2% (-11.5pp)
+  and Korea from 60.9% to 51.8% (-9.0pp). Germany fell a little (9.8% to 6.2%)
+  and Japan was flat (11.4% to 12.0%).
+- Fibre cable (854470): Germany fell from 25.0% to 17.2% (-7.8pp); Japan, Korea
+  and the US were roughly flat.
+
+So in optical fibre the clearest moves are the United States and Korea buying
+less from China, and in fibre cable it is Germany. These are descriptions, not
+effects of the controls. Germanium is a small part of fibre cost, there is no
+control group, and the same period saw broad US and China technology tension, so
+the fibre shifts cannot be attributed to the gallium and germanium controls.
+
+**Germanium share of fibre cost (theta): placeholder.** The proposal's
+pass-through sketch needs germanium's share of fibre cost. No verified figure is
+available yet, so it is left blank and the calculation is not run. Awaiting a
+source from Prof. Ma (question 7).
+
+### What this can and cannot say for data-center hardware
+
+The metals evidence (Analysis A and the direct export check in Analysis B) shows
+China's controlled gallium and germanium exports fell and, for the US, stopped.
+The fibre evidence here shows some importers bought less fibre from China after
+the controls, most visibly the US in optical fibre. Linking the two is
+reasonable to raise but not to assert: the fibre shifts are small, uncontrolled,
+and coincide with other events. The honest statement for the data-center
+hardware section is that the upstream shock is clear while the downstream fibre
+signal is weak and ambiguous, which is itself consistent with germanium being a
+minor cost share and buyers drawing on inventories.
