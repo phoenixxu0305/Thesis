@@ -110,6 +110,42 @@ def top5_partners(p: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def china_exports_to_importers() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """China's own HS8 exports of the controlled Ga/Ge codes to the four
+    importers, before and after the controls. This is the clean complement to
+    the bundle shares above: it uses China's clean treated codes and says
+    directly whether shipments to each importer stopped.
+
+    Returns (pre/post summary, balanced monthly series for the figure).
+    """
+    d = pd.read_parquet(C.DATA_PROCESSED / "china_product_dest_month.parquet")
+    d = d[(d["group"] == "treated") & (d["iso3"].isin(REPORTERS))].copy()
+    # balanced monthly (fill zeros) so a stop shows as an explicit zero
+    months = [p.year * 100 + p.month
+              for p in pd.period_range(C.SAMPLE_START, C.SAMPLE_END, freq="M")]
+    grid = (pd.MultiIndex.from_product([REPORTERS, months], names=["iso3", "ym"])
+            .to_frame(index=False))
+    monthly = (d.groupby(["iso3", "ym"], as_index=False)
+               .agg(value=("value", "sum"), quantity=("quantity", "sum")))
+    series = grid.merge(monthly, on=["iso3", "ym"], how="left").fillna(
+        {"value": 0, "quantity": 0})
+
+    rows = []
+    for iso in REPORTERS:
+        g = series[series["iso3"] == iso]
+        pre = g[(g["ym"] >= PRE[0]) & (g["ym"] <= PRE[1])]
+        post = g[(g["ym"] >= POST[0]) & (g["ym"] <= POST[1])]
+        pv, qv = pre["value"].sum(), post["value"].sum()
+        rows.append(dict(
+            iso3=iso,
+            pre_value_usd_m=round(pv / 1e6, 2),
+            post_value_usd_m=round(qv / 1e6, 2),
+            pct_change=round(100 * (qv - pv) / pv, 1) if pv > 0 else np.nan,
+            active_months_pre=int((pre["value"] > 0).sum()),
+            active_months_post=int((post["value"] > 0).sum())))
+    return pd.DataFrame(rows), series
+
+
 def mirror_check(p: pd.DataFrame) -> pd.DataFrame:
     """Importer-reported imports from China vs China-reported exports, by bundle.
 
@@ -166,6 +202,46 @@ def share_figures(ts: pd.DataFrame) -> list[Path]:
     return paths
 
 
+def china_exports_figure(series: pd.DataFrame) -> Path:
+    event = pd.Timestamp(C.EFFECTIVE_DATE)
+    rush = pd.Timestamp(C.RUSH_MONTH + "-01")
+    s = series.copy()
+    s["date"] = _date(s["ym"])
+    fig, ax = plt.subplots(figsize=(11, 5))
+    for iso in REPORTERS:
+        g = s[s["iso3"] == iso].sort_values("ym")
+        ma = g["value"].rolling(3, min_periods=1).mean()
+        ax.plot(g["date"], g["value"] / 1e6, lw=.8, alpha=.35)
+        ax.plot(g["date"], ma / 1e6, lw=1.8, label=iso)
+    ax.axvline(event, color="k", ls="--", lw=1)
+    ax.axvline(rush, color="grey", ls=":", lw=1)
+    ax.set_title("China's own exports of controlled gallium and germanium (HS8) "
+                 "to each importer\nthin = monthly, thick = 3-month average "
+                 "(dashed = Aug 2023; dotted = July 2023 rush)")
+    ax.set_ylabel("export value (million USD)")
+    ax.set_xlabel("month")
+    ax.legend(title="destination", ncol=4, fontsize=9)
+    fig.tight_layout()
+    pth = C.OUT_FIGURES / "05_china_exports_to_importers.png"
+    fig.savefig(pth, dpi=150)
+    plt.close(fig)
+    return pth
+
+
+def _fmt_exports_md(ex: pd.DataFrame) -> str:
+    return ("### China's own HS8 exports of controlled Ga/Ge to each importer\n\n"
+            "Clean treated codes only (no bundle), summed over the four "
+            "controlled HS8 codes, by destination. Pre = 2021-01 to 2023-07, "
+            "post = 2023-08 to 2024-11. This says directly whether shipments to "
+            "each importer stopped.\n\n"
+            + ex.to_markdown(index=False) + "\n\n"
+            "Note: the United States received zero controlled Ga/Ge from China in "
+            "all 16 post-months, while still importing magnesium, indium and "
+            "germanium oxide from China over the same period (verified against "
+            "the raw file). The stop is specific to the controlled metals and to "
+            "the US, and predates the December 2024 US ban.\n")
+
+
 def _fmt_prepost_md(pp: pd.DataFrame) -> str:
     show = pp.copy()
     for c in ["share_value_pre", "share_value_post", "share_weight_pre", "share_weight_post"]:
@@ -199,7 +275,12 @@ def main() -> None:
     mir = mirror_check(p)
     mir.to_csv(C.OUT_TABLES / "analysis_b_mirror_check.csv", index=False)
 
+    ex, ex_series = china_exports_to_importers()
+    ex.to_csv(C.OUT_TABLES / "analysis_b_china_exports_to_importers.csv", index=False)
+    (C.OUT_TABLES / "analysis_b_china_exports_to_importers.md").write_text(_fmt_exports_md(ex))
+
     figs = share_figures(ts)
+    figs.append(china_exports_figure(ex_series))
 
     print("Pre/post China import share (value, %):")
     show = pp.copy()
@@ -207,7 +288,9 @@ def main() -> None:
     show["post"] = (100 * show["share_value_post"]).round(1)
     show["chg_pp"] = show["d_share_value_pp"].round(1)
     print(show[["hs6", "reporterISO", "pre", "post", "chg_pp"]].to_string(index=False))
-    print(f"\nWrote 4 tables and {len(figs)} figures.")
+    print("\nChina's own treated Ga/Ge exports to importers (pre/post, $m):")
+    print(ex.to_string(index=False))
+    print(f"\nWrote 5 tables and {len(figs)} figures.")
     print("\nTop-5 partners for 811292 (value share %), pre vs post:")
     t = top[top.hs6 == "811292"].pivot_table(
         index=["reporterISO", "rank"], columns="period",

@@ -118,6 +118,29 @@ So Japan looks like it diversified away from China, Korea concentrated further o
 China, and Germany and the US changed little. There is no single direction. The
 bundling means some of this reflects metals other than gallium and germanium.
 
+### China's own exports to the four importers (the direct check)
+
+Source: `analysis_b_china_exports_to_importers.csv`, figure
+`05_china_exports_to_importers.png`. This uses China's clean controlled HS8
+codes by destination, so it says directly whether shipments to each importer
+stopped, without the bundle problem.
+
+Controlled gallium and germanium exports from China, pre vs post:
+
+- Germany: $46.3m to $19.7m (-57%), active months 31 to 14.
+- Japan: $38.3m to $7.8m (-80%), active months 31 to 11.
+- Korea: $5.0m to $2.4m (-51%), active months 31 to 13.
+- United States: $17.1m to $0.0m (-100%), active months 29 to 0.
+
+The United States is the clean case. China shipped no controlled gallium or
+germanium to the US in any of the 16 post-months, while it continued to ship
+magnesium, indium and germanium oxide to the US over the same period (verified
+against the raw file, guarded by a test). So the stop is specific to the
+controlled metals and specific to the US, and it predates the December 2024 US
+ban by more than a year. For Germany, Japan and Korea the controlled flow fell
+but did not stop, and partly resumed. This is the most direct evidence in the
+thesis that the controls bit, and that they bit the US hardest.
+
 ### Mirror check
 
 `analysis_b_mirror_check.csv` compares importer-reported imports from China with

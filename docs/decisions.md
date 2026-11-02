@@ -65,6 +65,13 @@ Built by `src/05_analysis_b.py`. Tables `analysis_b_*.csv/.md`; figures
   CIF/FOB. Reported as signal only.
 - Partner aggregates (S19, _X, A59) excluded from top-5 rankings; W00 used as
   the share denominator.
+- **Added at Phoenix's request**: China's own HS8 exports of the controlled
+  codes to the 4 importers, pre/post (`analysis_b_china_exports_to_importers`).
+  Direct and clean (no bundle). DEU -57%, JPN -80%, KOR -51%, **USA -100%**
+  (zero controlled Ga/Ge in all 16 post-months, while the US kept importing
+  magnesium/indium/germanium-oxide from China). Verified real (US present in
+  data post for other codes); guarded by `test_us_treated_exports_stop_is_real`.
+  This is the clearest evidence of targeting and predates the Dec 2024 US ban.
 
 ## 2026-11-01 — Phase 4 Analysis A (main)
 

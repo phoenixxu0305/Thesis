@@ -114,3 +114,16 @@ def test_august2023_zeros_are_real(p1):
     assert (treated["value"] == 0).all(), "treated codes should be zero in Aug 2023"
     assert (comparison["value"] > 0).any(), \
         "comparison codes must have value in Aug 2023, else it is a data gap"
+
+
+def test_us_treated_exports_stop_is_real():
+    """China's controlled Ga/Ge exports to the US are zero across the whole
+    post period, while the US still imports comparison/excluded codes from China
+    in that period (so the US is present in the data, not missing)."""
+    d = pd.read_parquet(PROC / "china_product_dest_month.parquet")
+    us_post = d[(d["iso3"] == "USA") & (d["ym"] >= io.EVENT_YM)]
+    treated = us_post[us_post["group"] == "treated"]
+    non_treated = us_post[us_post["group"] != "treated"]
+    assert treated["value"].sum() == 0, "US treated Ga/Ge imports should be zero post"
+    assert non_treated["value"].sum() > 0, \
+        "US must still import non-treated codes post, else it is a data gap"
