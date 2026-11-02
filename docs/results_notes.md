@@ -85,3 +85,47 @@ stop, and suggestive but not conclusive regression evidence of a fall in exports
 driven by shipments stopping rather than shrinking, with no detectable change in
 China's own export prices. The weak formal significance is a feature of having
 only two treated metals, not a sign that nothing happened.
+
+## Analysis B: China's share of importers' imports
+
+Source: `src/05_analysis_b.py`. Tables `output/tables/analysis_b_*.csv`;
+figures `output/figures/05_share_*.png`. Descriptive only. The 811292 and 811299
+codes bundle gallium and germanium with other metals, so a share change is a
+signal, not a clean measure.
+
+The pipeline reproduces the proposal's 2021 exposure table exactly (China's
+share of 811292: Korea 85%, Germany 39%, Japan 27%, United States 7%), which is
+a useful check that the China and world figures are read correctly.
+
+### The change in China's share is mixed, not a uniform move away
+
+From `analysis_b_prepost_shares.csv` (value share, pre 2021-01 to 2023-07 vs
+post 2023-08 to 2024-11):
+
+- Unwrought bundle (811292): Japan fell from 27.5% to 15.7% (-11.8pp), and its
+  top supplier flipped from China to Brazil (`analysis_b_top5_partners.csv`).
+  Korea rose from 86.8% to 93.7% (+6.8pp). Germany and the US barely moved
+  (+2.8pp, +3.9pp), and the US figure is dominated by Brazil and Chile, which
+  are other metals in the bundle.
+- Articles bundle (811299): Japan fell sharply, from 68.2% to 27.3% (-41.0pp),
+  while Korea rose from 43.5% to 74.1% (+30.6pp). These markets are small
+  (Japan's world imports roughly halved from $61m to $30m), so part of the swing
+  is volatility in a thin market.
+- Magnesium, the comparison, is almost flat for every importer (Japan and Korea
+  near 99% throughout), which is the expected stable baseline.
+
+So Japan looks like it diversified away from China, Korea concentrated further on
+China, and Germany and the US changed little. There is no single direction. The
+bundling means some of this reflects metals other than gallium and germanium.
+
+### Mirror check
+
+`analysis_b_mirror_check.csv` compares importer-reported imports from China with
+China-reported exports to that importer, summing China's HS8 codes to the HS6
+bundle. Korea's two sources line up closely (ratio about 1.1 before and after),
+and the US is stable (about 6). Germany's ratio rose from 3.1 to 13.4 and Japan's
+from 4.6 to 10.5, meaning China's reported exports to them fell faster than their
+reported imports from China. This is consistent with rerouting through third
+countries, but it is confounded: China's clean codes exclude niobium and
+vanadium that the importer bundle includes, and importers value imports CIF while
+China values exports closer to FOB. I report it as a suggestive signal only.

@@ -46,6 +46,26 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-02 — Phase 5 Analysis B (China import shares)
+
+Built by `src/05_analysis_b.py`. Tables `analysis_b_*.csv/.md`; figures
+`05_share_*.png`. Descriptive, bundle caveat on every output.
+
+- **Pipeline validated**: reproduces the proposal's 2021 exposure table exactly
+  (811292 China value share KOR 85 / DEU 39 / JPN 27 / USA 7).
+- **Shares**: China value share, China/World(W00), monthly, value and weight,
+  for 811292, 811299, 810411, each importer; 3-month MA; event+rush markers.
+- **Result is mixed** (not a uniform shift away from China): Japan diversified
+  (811292 27.5->15.7, top supplier flips CHN->BRA; 811299 68.2->27.3); Korea
+  concentrated further (811292 86.8->93.7; 811299 43.5->74.1); Germany/US small.
+  Magnesium comparison ~flat. 811299 markets are thin, so part is volatility.
+- **Mirror check**: KOR tight (~1.1), US stable (~6); DEU 3.1->13.4 and JPN
+  4.6->10.5 post, i.e. China-reported exports fell faster than importer-reported
+  imports. Suggestive of rerouting but confounded by bundle scope (Nb/V) and
+  CIF/FOB. Reported as signal only.
+- Partner aggregates (S19, _X, A59) excluded from top-5 rankings; W00 used as
+  the share denominator.
+
 ## 2026-11-01 — Phase 4 Analysis A (main)
 
 Built by `src/04_analysis_a.py`. Tables `analysis_a_baseline.{csv,md}`,

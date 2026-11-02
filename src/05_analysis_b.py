@@ -1,0 +1,219 @@
+"""
+05_analysis_b.py  (Phase 5, descriptive)
+
+China's share of imports for the four data-center hardware producers (Germany,
+Japan, South Korea, United States), before and after the August 2023 controls.
+Products are the metal bundles: 811292 and 811299 (which bundle gallium and
+germanium with other metals) and 810411 (magnesium, the comparison).
+
+Everything here is descriptive. The 811292 and 811299 codes mix several metals,
+so a change in China's share is only a signal, not a clean measure of the
+gallium and germanium effect. This is stated on every output.
+
+China's share for importer i, product, month t:
+    S = (imports from China) / (imports from the world, the W00 row)
+computed for trade value and, as a cross-check, for net weight.
+
+Outputs: share time-series table, share-over-time figures with the event marked
+and a 3-month moving average, a pre/post average-share table, top-five partner
+tables before and after, and a mirror-data check against China's own exports.
+
+Run:  python src/05_analysis_b.py
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import config as C  # noqa: E402
+import io_utils as io  # noqa: E402
+
+PRODUCTS = {"811292": "Unwrought Ga/Ge bundle",
+            "811299": "Articles of Ga/Ge bundle",
+            "810411": "Magnesium (comparison)"}
+REPORTERS = C.REPORTERS
+ISO3 = re.compile(r"^[A-Z]{3}$")
+PRE = (io.WINDOW_START_YM, io.ym_int(*C.PRE_END.split("-")))      # 202101..202307
+POST = (io.EVENT_YM, io.WINDOW_END_YM)                            # 202308..202411
+
+
+def _date(ym):
+    return pd.to_datetime(ym.astype(str), format="%Y%m")
+
+
+# ---------------------------------------------------------------------------
+def share_timeseries(p: pd.DataFrame) -> pd.DataFrame:
+    """China value and weight share of each importer's imports, by month."""
+    rows = []
+    for (rep, hs6, ym), g in p.groupby(["reporterISO", "hs6", "ym"]):
+        world_v = g.loc[g["is_world"], "value"].sum()
+        china_v = g.loc[g["is_china"], "value"].sum()
+        world_w = g.loc[g["is_world"], "weight"].sum()
+        china_w = g.loc[g["is_china"], "weight"].sum()
+        rows.append(dict(
+            reporterISO=rep, hs6=hs6, ym=ym,
+            china_value=china_v, world_value=world_v,
+            share_value=china_v / world_v if world_v > 0 else np.nan,
+            china_weight=china_w, world_weight=world_w,
+            share_weight=china_w / world_w if world_w > 0 else np.nan))
+    ts = pd.DataFrame(rows).sort_values(["hs6", "reporterISO", "ym"])
+    ts["share_value_ma3"] = (ts.groupby(["hs6", "reporterISO"])["share_value"]
+                             .transform(lambda s: s.rolling(3, min_periods=1).mean()))
+    return ts
+
+
+def prepost_table(p: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate (sum/sum) China share before and after, value and weight."""
+    rows = []
+    for (rep, hs6), g in p.groupby(["reporterISO", "hs6"]):
+        for label, (lo, hi) in {"pre": PRE, "post": POST}.items():
+            w = g[(g["ym"] >= lo) & (g["ym"] <= hi)]
+            wv = w.loc[w["is_world"], "value"].sum()
+            cv = w.loc[w["is_china"], "value"].sum()
+            ww = w.loc[w["is_world"], "weight"].sum()
+            cw = w.loc[w["is_china"], "weight"].sum()
+            rows.append(dict(reporterISO=rep, hs6=hs6, period=label,
+                             share_value=cv / wv if wv > 0 else np.nan,
+                             share_weight=cw / ww if ww > 0 else np.nan))
+    long = pd.DataFrame(rows)
+    wide = long.pivot(index=["reporterISO", "hs6"], columns="period")
+    wide.columns = [f"{a}_{b}" for a, b in wide.columns]
+    wide = wide.reset_index()
+    wide["d_share_value_pp"] = 100 * (wide["share_value_post"] - wide["share_value_pre"])
+    wide["d_share_weight_pp"] = 100 * (wide["share_weight_post"] - wide["share_weight_pre"])
+    return wide.sort_values(["hs6", "reporterISO"])
+
+
+def top5_partners(p: pd.DataFrame) -> pd.DataFrame:
+    """Top five source partners by value share, before and after, per importer."""
+    countries = p[(~p["is_world"]) & (p["partnerISO"].apply(lambda s: bool(ISO3.match(str(s)))))]
+    rows = []
+    for (rep, hs6), g in countries.groupby(["reporterISO", "hs6"]):
+        for label, (lo, hi) in {"pre": PRE, "post": POST}.items():
+            w = g[(g["ym"] >= lo) & (g["ym"] <= hi)]
+            tot = w["value"].sum()
+            top = (w.groupby("partnerISO")["value"].sum()
+                   .sort_values(ascending=False).head(5))
+            for rank, (iso, val) in enumerate(top.items(), 1):
+                rows.append(dict(reporterISO=rep, hs6=hs6, period=label,
+                                 rank=rank, partner=iso,
+                                 value_share=round(100 * val / tot, 1) if tot else np.nan))
+    return pd.DataFrame(rows)
+
+
+def mirror_check(p: pd.DataFrame) -> pd.DataFrame:
+    """Importer-reported imports from China vs China-reported exports, by bundle.
+
+    China's HS8 codes are summed to the matching HS6 bundle so the two sources
+    are on the same scope. Importers value imports CIF and China values exports
+    roughly FOB, so a ratio above one is expected even with no rerouting; a ratio
+    that moves after the controls is the signal of interest.
+    """
+    ce = io.load_china_exports(window_only=True)
+    bundle = {"811292": ["81129210", "81129230", "81129290"],
+              "811299": ["81129910", "81129930", "81129990"]}
+    rows = []
+    for hs6, codes in bundle.items():
+        chn = ce[ce["hs8"].isin(codes)]
+        for rep in REPORTERS:
+            exp = chn[chn["iso3"] == rep]
+            imp = p[(p["hs6"] == hs6) & (p["reporterISO"] == rep) & p["is_china"]]
+            for label, (lo, hi) in {"pre": PRE, "post": POST}.items():
+                e = exp[(exp["ym"] >= lo) & (exp["ym"] <= hi)]["value"].sum()
+                m = imp[(imp["ym"] >= lo) & (imp["ym"] <= hi)]["value"].sum()
+                rows.append(dict(hs6=hs6, reporterISO=rep, period=label,
+                                 china_exports_to=e, importer_imports_from_china=m,
+                                 ratio_imp_over_exp=round(m / e, 2) if e > 0 else np.nan))
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
+def share_figures(ts: pd.DataFrame) -> list[Path]:
+    event = pd.Timestamp(C.EFFECTIVE_DATE)
+    rush = pd.Timestamp(C.RUSH_MONTH + "-01")
+    paths = []
+    for hs6, label in PRODUCTS.items():
+        d = ts[ts["hs6"] == hs6].copy()
+        d["date"] = _date(d["ym"])
+        fig, ax = plt.subplots(figsize=(11, 5))
+        for rep in REPORTERS:
+            g = d[d["reporterISO"] == rep]
+            ax.plot(g["date"], 100 * g["share_value"], lw=.8, alpha=.35)
+            ax.plot(g["date"], 100 * g["share_value_ma3"], lw=1.8, label=rep)
+        ax.axvline(event, color="k", ls="--", lw=1)
+        ax.axvline(rush, color="grey", ls=":", lw=1)
+        ax.set_title(f"China's share of imports: {hs6} {label}\n"
+                     "thin = monthly, thick = 3-month moving average "
+                     "(dashed = Aug 2023; dotted = July 2023 rush)")
+        ax.set_ylabel("China share of import value (%)")
+        ax.set_xlabel("month")
+        ax.set_ylim(0, 100)
+        ax.legend(title="importer", ncol=4, fontsize=9)
+        fig.tight_layout()
+        pth = C.OUT_FIGURES / f"05_share_{hs6}.png"
+        fig.savefig(pth, dpi=150)
+        plt.close(fig)
+        paths.append(pth)
+    return paths
+
+
+def _fmt_prepost_md(pp: pd.DataFrame) -> str:
+    show = pp.copy()
+    for c in ["share_value_pre", "share_value_post", "share_weight_pre", "share_weight_post"]:
+        show[c] = (100 * show[c]).round(1)
+    show = show[["hs6", "reporterISO", "share_value_pre", "share_value_post",
+                 "d_share_value_pp", "share_weight_pre", "share_weight_post",
+                 "d_share_weight_pp"]]
+    return ("### China's share of imports, pre vs post (aggregate, %)\n\n"
+            "Pre = 2021-01 to 2023-07, post = 2023-08 to 2024-11. `d_..._pp` is "
+            "the change in percentage points. 811292/811299 bundle several "
+            "metals, so read as a signal, not a clean gallium/germanium measure.\n\n"
+            + show.to_markdown(index=False) + "\n")
+
+
+def main() -> None:
+    C.OUT_TABLES.mkdir(parents=True, exist_ok=True)
+    C.OUT_FIGURES.mkdir(parents=True, exist_ok=True)
+    p = pd.read_parquet(C.DATA_PROCESSED / "importer_panel.parquet")
+    p = p[p["hs6"].isin(PRODUCTS)].copy()
+
+    ts = share_timeseries(p)
+    ts.to_csv(C.OUT_TABLES / "analysis_b_share_timeseries.csv", index=False)
+
+    pp = prepost_table(p)
+    pp.to_csv(C.OUT_TABLES / "analysis_b_prepost_shares.csv", index=False)
+    (C.OUT_TABLES / "analysis_b_prepost_shares.md").write_text(_fmt_prepost_md(pp))
+
+    top = top5_partners(p)
+    top.to_csv(C.OUT_TABLES / "analysis_b_top5_partners.csv", index=False)
+
+    mir = mirror_check(p)
+    mir.to_csv(C.OUT_TABLES / "analysis_b_mirror_check.csv", index=False)
+
+    figs = share_figures(ts)
+
+    print("Pre/post China import share (value, %):")
+    show = pp.copy()
+    show["pre"] = (100 * show["share_value_pre"]).round(1)
+    show["post"] = (100 * show["share_value_post"]).round(1)
+    show["chg_pp"] = show["d_share_value_pp"].round(1)
+    print(show[["hs6", "reporterISO", "pre", "post", "chg_pp"]].to_string(index=False))
+    print(f"\nWrote 4 tables and {len(figs)} figures.")
+    print("\nTop-5 partners for 811292 (value share %), pre vs post:")
+    t = top[top.hs6 == "811292"].pivot_table(
+        index=["reporterISO", "rank"], columns="period",
+        values="partner", aggfunc="first")
+    print(t.to_string())
+
+
+if __name__ == "__main__":
+    main()
