@@ -110,6 +110,26 @@ def load_all_comtrade(window_only: bool = False) -> pd.DataFrame:
     )
 
 
+def weight_months(p: pd.DataFrame) -> pd.DataFrame:
+    """Reporter-product-months usable for a China weight share.
+
+    W00 must have a weight, and China must either have a weight or have no row
+    at all. No row is a true zero. A China row with a blank weight is unknown,
+    so that month is left out rather than counted as zero.
+    """
+    idx = ["reporterISO", "hs6", "ym"]
+    w = p[p["is_world"]].set_index(idx)
+    c = p[p["is_china"]].set_index(idx)
+    m = pd.DataFrame({"world_w": w["weight"], "est": w["isNetWgtEstimated"]})
+    china_w = c["weight"].reindex(m.index)
+    china_est = c["isNetWgtEstimated"].reindex(m.index)
+    has_row = m.index.isin(c.index)
+    keep = (m["world_w"] > 0) & (~has_row | (china_w > 0))
+    m["china_w"] = china_w.where(has_row, 0.0)
+    m["est"] = m["est"] | china_est.where(has_row, False).astype(bool)
+    return m[keep].reset_index()
+
+
 # ---------------------------------------------------------------------------
 # China HS8 export extract
 # ---------------------------------------------------------------------------

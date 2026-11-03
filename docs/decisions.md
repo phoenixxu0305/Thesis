@@ -46,6 +46,80 @@ MOFCOM & GACC Announcement No. 23 of 2023 (via Deloitte China, 2023). Encoded in
 Germanium oxides (HS 28256000) are excluded in the proposal (line is mostly
 zirconium dioxide). This mapping still goes through formal review in Phase 3.
 
+## 2026-11-02 - Analysis A pre-period test by comparison group
+
+Requested by Phoenix: run the pre-period test separately against indium only
+and magnesium only, and show the lead coefficients. Added to
+`src/04_analysis_a.py` (`run_pretrends`); outputs
+`analysis_a_pretrend_tests.csv/.md`, `analysis_a_pretrend_coefs.csv`,
+`04_pretrends_by_comparison.png`. Existing Analysis A tables unchanged.
+
+- **What counts as a lead.** January 2021 to May 2023, 29 coefficients, with
+  June 2023 as the reference (still pending Prof. Ma). July 2023 is reported
+  next to the test but kept out of it. Reason: it falls after the 3 July
+  announcement, so a July jump is anticipation, not a pre-trend.
+- **Joint test uses heteroskedasticity-robust errors, not cluster-robust.**
+  Reason: with 5 or 6 products the cluster covariance has rank 4 or 5, so a
+  joint test of 29 leads cannot be computed from it. The robust version ignores
+  correlation within a product, so it rejects too easily. Exact randomization
+  over treated-label assignments (5 for magnesium, 15 for indium, 35 for both)
+  is reported beside it. The smallest possible randomization p-value is 0.2
+  against magnesium and 0.067 against indium, so randomization cannot reject at
+  conventional levels against magnesium alone.
+- **Second test: a linear pre-trend.** Treated x month index on months up to
+  June 2023, with product and month fixed effects, cluster-robust and
+  randomization p-values.
+- **Outcomes.** The five baseline outcomes (log value, log quantity, log unit
+  value, PPML value, PPML quantity). Pooled `both` shown for reference.
+- **Finding, reported as is.** Against magnesium the treated codes trend up
+  before the event (linear slope +0.27 log value, +0.33 log quantity per year,
+  cluster p 0.001 and 0.005; randomization p 0.2, the smallest possible).
+  Against indium the log slopes are near zero, but the PPML slopes are negative
+  (-0.20 value, -0.17 quantity per year). The two comparisons drift in
+  opposite directions. Magnesium's unit value tripled between October 2021 and
+  May 2022, which produces significant unit-value leads against magnesium. The
+  pooled PPML results track magnesium almost exactly, because magnesium is about
+  ten times indium by value. No specification changed in response.
+
+## 2026-11-02 - Window-length audit, Analysis B weight fix, venv rebuilt
+
+Requested by Phoenix.
+
+- **`.venv` rebuilt at `~/Desktop/thesis`.** All 64 packages reinstalled at the
+  same versions from a `pip freeze` taken first, so `requirements.txt` floors
+  could not pull in newer ones. Console scripts and `activate` work again. All
+  tables and panels were byte-identical after the rebuild, before any code
+  change. This replaces the `python -m` workaround noted in the placebo entry.
+- **Audit of pre/post comparisons for the 31 vs 16 month mistake.**
+  - Affected and fixed: `active_months` compared as counts (now also
+    `active_pct_pre/post`; notes say "14 of 16"); fibre `world_value_usd_m` shown
+    side by side (Markdown now per month, CSV column renamed
+    `world_total_usd_m`, with `world_usd_m_per_month` added); mirror table level
+    columns unlabelled (renamed `*_total`, per-month columns added); the
+    "$61m to $30m" note and China export percentages (fixed earlier).
+  - Not affected: value and weight shares, top-5 partner shares, mirror ratios
+    and unit values (each is a ratio within one period); monthly series and
+    figures; the last-12 comparison (shares); Analysis A (month fixed effects,
+    no period totals); audit tables (all out of 47 months). The proposal PDF was
+    searched and quotes no pre/post totals.
+- **Mirror note corrected.** The per-month columns showed Germany's reported
+  imports from China rose, so "exports fell faster than imports" was wrong for
+  Germany. The note also presented 811292 ratios as if they held for both
+  bundles; 811299 differs (USA 1.95 to 48.8, KOR 4.3 to 10.2).
+- **Analysis B weight shares fixed.** New `io.weight_months`, used by Analyses B
+  and C: W00 must have a weight, and China must have a weight or no row. A
+  missing China row is a true zero; a blank China weight is unknown. Only two
+  rows change: KOR 810411 (137% to 99.8% pre, 136% to 99.9% post, change -0.5pp
+  to +0.2pp, using 23 and 12 months) and USA 810411 (5.8% to 5.7% pre). Value
+  shares are unchanged. Monthly `share_weight` is now blank in unusable months.
+- **Analysis C weight shares.** `weight_shares` wrongly required a China weight
+  above zero, which would drop true zeros. No fibre or placebo series has such a
+  month, so no number changed.
+- **Open conflict with the proposal.** Section on Analysis B says shares use
+  quarterly averages because monthly shares are noisy. The PRD asks for monthly
+  shares with a 3-month moving average, which is what was built. The proposal
+  wins conflicts under the PRD, so Phoenix needs to decide. Nothing changed.
+
 ## 2026-11-02 - Analysis C placebo comparison (PENDING PROF. MA'S APPROVAL)
 
 Requested by Phoenix. Everything in this entry is pending Prof. Ma's approval.
@@ -102,7 +176,7 @@ Built by `src/06_analysis_c.py`. Tables `analysis_c_placebo_*`; figures
   magnesium shows a weight share of 137% (99.8% with those months left out). The
   fix was not in this request, so the output is unchanged. No note quotes a
   weight share, and value shares are unaffected. Fix before any weight share from
-  Analysis B is used.
+  Analysis B is used. (Fixed the same day, see the entry above.)
 - **Note on Analysis C.** `world_value_usd_m` in `analysis_c_fibre_prepost` is
   also a period total. Its Markdown table now says so.
 - **August 2023 zeros rechecked and upheld**, with a stronger test: it is the

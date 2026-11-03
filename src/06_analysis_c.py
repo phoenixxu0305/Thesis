@@ -50,7 +50,6 @@ PLACEBOS = {"854442": "Insulated conductors up to 1000 V, with connectors",
 REPORTERS = C.REPORTERS
 PRE = (io.WINDOW_START_YM, io.ym_int(*C.PRE_END.split("-")))
 POST = (io.EVENT_YM, io.WINDOW_END_YM)
-MONTHS = {"pre": 31, "post": 16}
 # Last 12 pre months, to show whether a pre/post change was already under way.
 LAST12 = (202208, io.ym_int(*C.PRE_END.split("-")))
 PLACEHOLDER_THETA = None  # germanium share of fibre cost: TODO, awaiting source
@@ -107,7 +106,8 @@ def prepost(p: pd.DataFrame) -> pd.DataFrame:
             rows.append(dict(
                 reporterISO=rep, hs6=hs6, period=label,
                 share_value=cv / wv if wv > 0 else np.nan,
-                world_value_usd_m=wv / 1e6,
+                world_total_usd_m=wv / 1e6,
+                world_usd_m_per_month=wv / 1e6 / C.PERIOD_MONTHS[label],
                 world_uv=wt["value"].sum() / ww if ww > 0 else np.nan,
                 world_uv_excl_est=uv_ne))
     long = pd.DataFrame(rows)
@@ -151,13 +151,9 @@ def share_figures(ts: pd.DataFrame) -> list[Path]:
 
 
 def weight_shares(p: pd.DataFrame) -> pd.DataFrame:
-    """Secondary measure: pre/post China weight share, on months where both the
-    W00 and China weights exist, and again without estimated weights."""
-    w = p[p["is_world"]].set_index(["reporterISO", "hs6", "ym"])
-    c = p[p["is_china"]].set_index(["reporterISO", "hs6", "ym"])
-    m = pd.DataFrame({"ww": w["weight"], "cw": c["weight"],
-                      "est": w["isNetWgtEstimated"] | c["isNetWgtEstimated"]})
-    m = m[(m["ww"] > 0) & (m["cw"] > 0)].reset_index()
+    """Secondary measure: pre/post China weight share on the months in
+    ``io.weight_months``, and again without estimated weights."""
+    m = io.weight_months(p)
     rows = []
     for rep in sorted(p["reporterISO"].unique()):
         for hs6 in sorted(p["hs6"].unique()):
@@ -166,8 +162,8 @@ def weight_shares(p: pd.DataFrame) -> pd.DataFrame:
             for suf, d in {"": g, "_excl_est": g[~g["est"]]}.items():
                 pre = d[d["ym"].between(*PRE)]
                 post = d[d["ym"].between(*POST)]
-                sp = pre["cw"].sum() / pre["ww"].sum() if len(pre) else np.nan
-                sq = post["cw"].sum() / post["ww"].sum() if len(post) else np.nan
+                sp = pre["china_w"].sum() / pre["world_w"].sum() if len(pre) else np.nan
+                sq = post["china_w"].sum() / post["world_w"].sum() if len(post) else np.nan
                 r[f"d_share_weight{suf}_pp"] = 100 * (sq - sp)
                 r[f"n_months_pre{suf}"] = len(pre)
                 r[f"n_months_post{suf}"] = len(post)
@@ -180,8 +176,6 @@ def placebo_comparison(p: pd.DataFrame) -> pd.DataFrame:
     headline), the change against the last 12 pre months, monthly import value,
     the secondary weight-share change, and the stands-out rule for fibre."""
     pp = prepost(p)
-    pp["world_usd_m_per_month_pre"] = pp["world_value_usd_m_pre"] / MONTHS["pre"]
-    pp["world_usd_m_per_month_post"] = pp["world_value_usd_m_post"] / MONTHS["post"]
     last = p[p["ym"].between(*LAST12)]
     wv = last[last["is_world"]].groupby(["reporterISO", "hs6"])["value"].sum()
     cv = last[last["is_china"]].groupby(["reporterISO", "hs6"])["value"].sum()
@@ -309,19 +303,19 @@ def _fmt_md(pp: pd.DataFrame) -> str:
     show = pp.copy()
     for c in ["share_value_pre", "share_value_post"]:
         show[c] = (100 * show[c]).round(1)
-    for c in ["world_value_usd_m_pre", "world_value_usd_m_post",
+    for c in ["world_usd_m_per_month_pre", "world_usd_m_per_month_post",
               "world_uv_pre", "world_uv_post"]:
         show[c] = show[c].round(1)
     cols = ["hs6", "reporterISO", "share_value_pre", "share_value_post",
-            "d_share_pp", "world_value_usd_m_pre", "world_value_usd_m_post",
+            "d_share_pp", "world_usd_m_per_month_pre", "world_usd_m_per_month_post",
             "world_uv_pre", "world_uv_post"]
     return ("### Analysis C: optical fibre, China share / volume / unit value, "
             "pre vs post\n\n"
             "Descriptive. Fibre prices are not observed, so these numbers describe "
             "what happened, not what the controls caused. A placebo comparison, "
             "pending Prof. Ma's approval, is in `analysis_c_placebo_comparison`. "
-            "World import values are period totals (pre 31 months, post 16 "
-            "months), so do not compare them directly. `world_uv` is world import value per kg; weights are often "
+            "World imports are per month, because pre is 31 months and post is "
+            "16 (period totals are in the CSV as `world_total_usd_m`). `world_uv` is world import value per kg; weights are often "
             "estimated for fibre, so read unit values with care (an "
             "estimated-weight-excluded version is in the CSV).\n\n"
             + show[cols].to_markdown(index=False) + "\n\n"

@@ -53,6 +53,12 @@ COMPARISONS = {
     "both": ["81041100", "81129230", "81129930"],
 }
 TREATED = C.TREATED_HS8
+# Pre-period test: leads from the window start to May 2023. June 2023 is the
+# reference month; July 2023 (announced 3 July, the rush) is anticipation, not a
+# pre-trend, so it is reported beside the test but not inside it.
+LEADS_END = 202305
+SPECS = [("log_value", "ols"), ("log_quantity", "ols"),
+         ("log_unit_value", "ols"), ("value", "ppml"), ("quantity", "ppml")]
 
 
 # ---------------------------------------------------------------------------
@@ -105,13 +111,11 @@ def ri_pvalue(data, outcome, estimator, products, n_treated=4) -> tuple[float, i
 # 1 + 2 baseline DiD
 # ---------------------------------------------------------------------------
 def run_baseline(d: pd.DataFrame) -> pd.DataFrame:
-    specs = [("log_value", "ols"), ("log_quantity", "ols"),
-             ("log_unit_value", "ols"), ("value", "ppml"), ("quantity", "ppml")]
     rows = []
     for comp_name, comp_codes in COMPARISONS.items():
         sub = d[d["hs8"].isin(TREATED + comp_codes)].copy()
         products = sorted(sub["hs8"].unique())
-        for outcome, est in specs:
+        for outcome, est in SPECS:
             try:
                 m = _fit(sub, outcome, est)
                 beta = float(m.coef()["treated_post"])
@@ -210,6 +214,141 @@ def _event_coefs(data, outcome, estimator):
     return out
 
 
+# ---------------------------------------------------------------------------
+# Pre-period test, run separately for each comparison group
+# ---------------------------------------------------------------------------
+def _lead_wald(data, outcome, estimator, treat_col="treated"):
+    """Joint Wald test that every lead (window start to May 2023) is zero.
+    The cluster-robust covariance has rank G-1 (4 or 5 here), below the 29
+    leads, so it cannot carry a joint test. We use the heteroskedasticity-
+    robust covariance instead; it ignores correlation within a product, so if
+    anything it flags a pre-trend too readily."""
+    m = _fit(data, outcome, estimator, rhs=f"i(ym, {treat_col}, ref={REF_MONTH})")
+    cf = m.coef()
+    leads = [t for t in cf.index if "ym::" in t
+             and int(t.split("ym::")[1].split(":")[0]) <= LEADS_END]
+    m.vcov("hetero")
+    R = np.zeros((len(leads), len(cf)))
+    for i, t in enumerate(leads):
+        R[i, cf.index.get_loc(t)] = 1
+    w = m.wald_test(R=R, distribution="F" if estimator == "ols" else "chi2")
+    return m, leads, float(w["statistic"]), float(w["pvalue"])
+
+
+def _trend_slope(data, outcome, estimator, treat_col="treated"):
+    """Linear pre-trend: Treated x month index on months up to the reference
+    month, with product and month fixed effects."""
+    pre = data[data["ym"] <= REF_MONTH].copy()
+    pre["tt"] = pre[treat_col] * (pre["year"] * 12 + pre["month"])
+    m = _fit(pre, outcome, estimator, rhs="tt")
+    return float(m.coef()["tt"]), float(m.se()["tt"]), float(m.pvalue()["tt"])
+
+
+def run_pretrends(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    coefs, tests = [], []
+    for comp_name, comp_codes in COMPARISONS.items():
+        sub = d[d["hs8"].isin(TREATED + comp_codes)].copy()
+        products = sorted(sub["hs8"].unique())
+        combos = list(combinations(products, len(TREATED)))
+        for outcome, est in SPECS:
+            co = _event_coefs(sub, outcome, est)
+            co = co[co["ym"] <= int(C.RUSH_MONTH.replace("-", ""))]
+            co["sig5"] = (co["lo"] > 0) | (co["hi"] < 0)
+            coefs.append(co.drop(columns="date").assign(
+                comparison=comp_name, outcome=outcome, estimator=est))
+            leads = co[co["ym"] <= LEADS_END]
+            july = co[co["ym"] == int(C.RUSH_MONTH.replace("-", ""))].iloc[0]
+            m, lead_terms, stat, p_w = _lead_wald(sub, outcome, est)
+            slope, slope_se, p_slope = _trend_slope(sub, outcome, est)
+            # Exact randomization inference over every treated-label assignment
+            r_stat, r_slope = [], []
+            for combo in combos:
+                dd = sub.copy()
+                dd["t"] = dd["hs8"].isin(combo).astype(int)
+                try:
+                    r_stat.append(_lead_wald(dd, outcome, est, "t")[2])
+                    r_slope.append(_trend_slope(dd, outcome, est, "t")[0])
+                except Exception:
+                    pass
+            r_stat, r_slope = np.array(r_stat), np.array(r_slope)
+            tests.append(dict(
+                comparison=comp_name, outcome=outcome, estimator=est,
+                n_products=len(products), n_leads=len(lead_terms),
+                n_leads_sig5=int(leads["sig5"].sum()),
+                mean_lead=round(leads["beta"].mean(), 3),
+                min_lead=round(leads["beta"].min(), 3),
+                max_lead=round(leads["beta"].max(), 3),
+                wald_stat=round(stat, 2), p_wald_hetero=round(p_w, 4),
+                p_wald_ri=round(float(np.mean(r_stat >= stat - 1e-9)), 4),
+                slope_per_year=round(12 * slope, 4),
+                se_slope_per_year=round(12 * slope_se, 4),
+                p_slope_cluster=round(p_slope, 4),
+                p_slope_ri=round(float(np.mean(np.abs(r_slope) >= abs(slope) - 1e-12)), 4),
+                n_perm=len(r_stat),
+                july_beta=round(july["beta"], 3), july_sig5=bool(july["sig5"]),
+                N=int(m._N)))
+    coefs = pd.concat(coefs, ignore_index=True)[
+        ["comparison", "outcome", "estimator", "ym", "beta", "lo", "hi", "sig5"]]
+    return coefs.round({"beta": 4, "lo": 4, "hi": 4}), pd.DataFrame(tests)
+
+
+def pretrend_figure(coefs: pd.DataFrame) -> Path:
+    """Leads by comparison group, one panel per outcome, July 2023 included."""
+    style = {"indium": ("C0", "o", -6), "magnesium": ("C1", "s", 6)}
+    titles = {"log_value": "OLS, log value", "log_quantity": "OLS, log quantity",
+              "log_unit_value": "OLS, log unit value",
+              "value": "PPML, value", "quantity": "PPML, quantity"}
+    fig, axes = plt.subplots(len(SPECS), 1, figsize=(11, 3.2 * len(SPECS)), sharex=True)
+    rush = pd.Timestamp(C.RUSH_MONTH + "-01")
+    for ax, (outcome, est) in zip(axes, SPECS):
+        for comp, (col, mk, shift) in style.items():
+            c = coefs[(coefs["comparison"] == comp) & (coefs["outcome"] == outcome)]
+            x = pd.to_datetime(c["ym"].astype(str), format="%Y%m") + pd.Timedelta(days=shift)
+            ax.errorbar(x, c["beta"], yerr=[c["beta"] - c["lo"], c["hi"] - c["beta"]],
+                        fmt=mk, ms=4, color=col, lw=.8, capsize=0,
+                        label=f"vs {comp} only")
+        ax.axhline(0, color="k", lw=.6)
+        ax.axvline(rush, color="grey", ls=":", lw=1)
+        ax.set_title(f"{titles[outcome]} (ref = June 2023; dotted line = July 2023 rush)",
+                     fontsize=10)
+        ax.set_ylabel("treated x month")
+    axes[0].legend(loc="upper left", fontsize=8)
+    axes[-1].set_xlabel("month")
+    fig.suptitle("Pre-period event-study coefficients by comparison group, "
+                 "95% cluster intervals", y=0.995)
+    fig.tight_layout()
+    p = C.OUT_FIGURES / "04_pretrends_by_comparison.png"
+    fig.savefig(p, dpi=150)
+    plt.close(fig)
+    return p
+
+
+def fmt_pretrends_md(tests: pd.DataFrame) -> str:
+    show = tests[["comparison", "outcome", "estimator", "n_products",
+                  "n_leads_sig5", "mean_lead", "wald_stat", "p_wald_hetero",
+                  "p_wald_ri", "slope_per_year", "p_slope_cluster", "p_slope_ri",
+                  "n_perm", "july_beta"]]
+    return "\n".join([
+        "### Pre-period test by comparison group",
+        "",
+        "Leads are the event-study coefficients for January 2021 to May 2023 "
+        "(29 months), reference June 2023. `n_leads_sig5` counts leads whose 95% "
+        "cluster interval excludes zero. The joint Wald test uses "
+        "heteroskedasticity-robust errors because the cluster covariance has "
+        "rank 4 to 6, below 29; it ignores within-product correlation. "
+        "`p_wald_ri` and `p_slope_ri` are exact randomization p-values over "
+        "`n_perm` treated-label assignments; with 5 assignments the smallest "
+        "possible value is 0.2, with 15 it is 0.067. `slope_per_year` is the "
+        "linear Treated x trend coefficient on months up to June 2023, times 12. "
+        "`july_beta` is the July 2023 coefficient, outside the test.",
+        "",
+        "`both` (the main specification) is shown for reference. "
+        "Coefficients for every month are in `analysis_a_pretrend_coefs.csv`.",
+        "",
+        show.to_markdown(index=False),
+        ""])
+
+
 def event_study_figures(d: pd.DataFrame) -> list[Path]:
     sub = d[d["hs8"].isin(TREATED + COMPARISONS["both"])].copy()
     panels = [
@@ -296,6 +435,12 @@ def main() -> None:
         + dest.to_markdown(index=False) + "\n")
 
     figs = event_study_figures(d)
+
+    pre_coefs, pre_tests = run_pretrends(d)
+    pre_coefs.to_csv(C.OUT_TABLES / "analysis_a_pretrend_coefs.csv", index=False)
+    pre_tests.to_csv(C.OUT_TABLES / "analysis_a_pretrend_tests.csv", index=False)
+    (C.OUT_TABLES / "analysis_a_pretrend_tests.md").write_text(fmt_pretrends_md(pre_tests))
+    figs.append(pretrend_figure(pre_coefs))
 
     print("\nBaseline (both comparisons):")
     print(base[base.comparison == "both"][

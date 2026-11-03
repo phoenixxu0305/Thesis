@@ -78,6 +78,49 @@ quantity event study wanders somewhat above zero before the event, so the
 quantity pre-trend is not clean and its post-estimate should be read with that in
 mind (`04_es_quantity_ppml.png`).
 
+### Pre-period test, indium and magnesium separately
+
+Source: `src/04_analysis_a.py`, tables `analysis_a_pretrend_tests.csv` and
+`analysis_a_pretrend_coefs.csv`, figure `04_pretrends_by_comparison.png`. The
+leads are January 2021 to May 2023 against June 2023. July 2023 is left out of
+the test because it follows the announcement.
+
+The two comparison metals tell different stories before the event.
+
+- **Against magnesium the treated codes trend upward.** The linear pre-trend is
+  +0.27 a year for log value and +0.33 for log quantity (cluster p 0.001 and
+  0.005), and +0.31 for PPML value. No single log lead is significant, but the
+  averages rise from about -0.2 in 2021 to +0.1 in early 2023 for log value. The
+  exact randomization p-value for both log slopes is 0.2, which is the smallest
+  value five assignments allow, so randomization alone cannot settle it. For
+  the PPML value slope it is 0.6.
+- **Against indium the log outcomes are flat.** The log value and log quantity
+  slopes are -0.01 and -0.02 a year (cluster p 0.87 and 0.85). The PPML slopes
+  are negative, -0.20 for value and -0.17 for quantity (cluster p 0.0002 and
+  0.012, randomization p 0.40 and 0.53).
+- **Unit values against magnesium are not usable as a pre-period check.** Eight
+  of 29 leads are significantly negative, all between November 2021 and late
+  2022. This is magnesium's own price spike: its unit value rose from about
+  $2.6/kg in early 2021 to about $7/kg between October 2021 and May 2022. Against
+  indium only 2 of 29 unit-value leads are significant and the slope is flat.
+- **The pooled PPML results are in effect a magnesium comparison.** Magnesium's
+  exports are about ten times indium's by value, so the pooled PPML leads match
+  the magnesium-only leads almost exactly. The PPML quantity leads are all
+  positive in both, which suggests June 2023 was a low month for treated
+  quantity and inflates every lead.
+- **The joint tests do not add much.** The heteroskedasticity-robust Wald test
+  rejects for every PPML outcome, but the randomization p-values for the same
+  statistic are between 0.53 and 1.0. Relabelled placebo groups produce equally
+  large statistics, so the robust test is over-rejecting and should not be
+  quoted as evidence of a pre-trend.
+
+Plainly: the log value and quantity results look clean against indium and
+trend upward against magnesium. If that upward trend had continued, the
+magnesium-only and pooled estimates would understate the decline rather than
+create it. The negative PPML trend against indium works the other way and
+would overstate a level decline. With five or six products none of these tests
+is strong.
+
 ### One-line summary
 
 There is clear descriptive evidence of a July 2023 export rush and an August 2023
@@ -133,10 +176,12 @@ be compared. Correction, 2 November 2026: an earlier version gave changes in
 totals (-57%, -80%, -51%), which overstated the falls for Germany, Japan and
 Korea. The United States figure is unaffected.
 
-- Germany: $1.49m to $1.23m a month (-18%), active months 31 to 14.
-- Japan: $1.23m to $0.49m a month (-60%), active months 31 to 11.
-- Korea: $0.16m to $0.15m a month (-5%), active months 31 to 13.
-- United States: $0.55m to $0.00m a month (-100%), active months 29 to 0.
+- Germany: $1.49m to $1.23m a month (-18%), trading in 31 of 31 months before
+  and 14 of 16 after.
+- Japan: $1.23m to $0.49m a month (-60%), 31 of 31 before and 11 of 16 after.
+- Korea: $0.16m to $0.15m a month (-5%), 31 of 31 before and 13 of 16 after.
+- United States: $0.55m to $0.00m a month (-100%), 29 of 31 before and 0 of 16
+  after.
 
 The United States is the clean case. China shipped no controlled gallium or
 germanium to the US in any of the 16 post-months, while it continued to ship
@@ -154,11 +199,20 @@ that the controls bit, and that they bit the US hardest.
 
 `analysis_b_mirror_check.csv` compares importer-reported imports from China with
 China-reported exports to that importer, summing China's HS8 codes to the HS6
-bundle. Korea's two sources line up closely (ratio about 1.1 before and after),
-and the US is stable (about 6). Germany's ratio rose from 3.1 to 13.4 and Japan's
-from 4.6 to 10.5, meaning China's reported exports to them fell faster than their
-reported imports from China. This is consistent with rerouting through third
-countries, but it is confounded: China's clean codes exclude niobium and
+bundle. Each ratio is taken within one period, so the different period lengths
+do not affect it. For the unwrought bundle (811292), Korea's two sources line up
+closely (ratio about 1.1 before and after) and the US is fairly stable (5.7 to
+6.5). Germany's ratio rose from 3.1 to 13.4: China's reported exports fell from
+$0.51m to $0.16m a month while Germany's reported imports from China rose from
+$1.57m to $2.12m. Japan's rose from 4.6 to 10.5: both fell, exports from $0.38m to
+$0.12m a month and imports from $1.72m to $1.20m. For the articles bundle
+(811299) the pattern differs. Germany and Japan barely move (0.4 to 0.3 and 1.1
+to 1.2), while the US goes from 1.95 to 48.8 and Korea from 4.3 to 10.2, on very
+small China-reported flows (US exports $0.52m to $0.02m a month). Correction, 2
+November 2026: an earlier version said China's exports to Germany and Japan
+simply fell faster than imports, and called Korea and the US stable without
+saying this holds only for 811292. The gaps are consistent with rerouting through
+third countries, but they are confounded: China's clean codes exclude niobium and
 vanadium that the importer bundle includes, and importers value imports CIF while
 China values exports closer to FOB. I report it as a suggestive signal only.
 

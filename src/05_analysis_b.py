@@ -66,24 +66,31 @@ def share_timeseries(p: pd.DataFrame) -> pd.DataFrame:
             china_weight=china_w, world_weight=world_w,
             share_weight=china_w / world_w if world_w > 0 else np.nan))
     ts = pd.DataFrame(rows).sort_values(["hs6", "reporterISO", "ym"])
+    key = ["reporterISO", "hs6", "ym"]
+    usable = ts.set_index(key).index.isin(io.weight_months(p).set_index(key).index)
+    ts["share_weight"] = ts["share_weight"].where(usable)
     ts["share_value_ma3"] = (ts.groupby(["hs6", "reporterISO"])["share_value"]
                              .transform(lambda s: s.rolling(3, min_periods=1).mean()))
     return ts
 
 
 def prepost_table(p: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate (sum/sum) China share before and after, value and weight."""
+    """Aggregate (sum/sum) China share before and after, value and weight.
+    Weight shares use only the months in ``io.weight_months``."""
+    wm = io.weight_months(p)
     rows = []
     for (rep, hs6), g in p.groupby(["reporterISO", "hs6"]):
         for label, (lo, hi) in {"pre": PRE, "post": POST}.items():
             w = g[(g["ym"] >= lo) & (g["ym"] <= hi)]
             wv = w.loc[w["is_world"], "value"].sum()
             cv = w.loc[w["is_china"], "value"].sum()
-            ww = w.loc[w["is_world"], "weight"].sum()
-            cw = w.loc[w["is_china"], "weight"].sum()
+            m = wm[(wm["reporterISO"] == rep) & (wm["hs6"] == hs6)
+                   & (wm["ym"] >= lo) & (wm["ym"] <= hi)]
+            ww, cw = m["world_w"].sum(), m["china_w"].sum()
             rows.append(dict(reporterISO=rep, hs6=hs6, period=label,
                              share_value=cv / wv if wv > 0 else np.nan,
-                             share_weight=cw / ww if ww > 0 else np.nan))
+                             share_weight=cw / ww if ww > 0 else np.nan,
+                             n_weight_months=len(m)))
     long = pd.DataFrame(rows)
     wide = long.pivot(index=["reporterISO", "hs6"], columns="period")
     wide.columns = [f"{a}_{b}" for a, b in wide.columns]
@@ -140,13 +147,15 @@ def china_exports_to_importers() -> tuple[pd.DataFrame, pd.DataFrame]:
         pm, qm = pv / len(pre), qv / len(post)
         rows.append(dict(
             iso3=iso,
-            pre_value_usd_m=round(pv / 1e6, 2),
-            post_value_usd_m=round(qv / 1e6, 2),
+            pre_total_usd_m=round(pv / 1e6, 2),
+            post_total_usd_m=round(qv / 1e6, 2),
             pre_usd_m_per_month=round(pm / 1e6, 3),
             post_usd_m_per_month=round(qm / 1e6, 3),
             pct_change_per_month=round(100 * (qm - pm) / pm, 1) if pm > 0 else np.nan,
             active_months_pre=int((pre["value"] > 0).sum()),
-            active_months_post=int((post["value"] > 0).sum())))
+            active_months_post=int((post["value"] > 0).sum()),
+            active_pct_pre=round(100 * (pre["value"] > 0).mean(), 1),
+            active_pct_post=round(100 * (post["value"] > 0).mean(), 1)))
     return pd.DataFrame(rows), series
 
 
@@ -170,8 +179,11 @@ def mirror_check(p: pd.DataFrame) -> pd.DataFrame:
             for label, (lo, hi) in {"pre": PRE, "post": POST}.items():
                 e = exp[(exp["ym"] >= lo) & (exp["ym"] <= hi)]["value"].sum()
                 m = imp[(imp["ym"] >= lo) & (imp["ym"] <= hi)]["value"].sum()
+                n = C.PERIOD_MONTHS[label]
                 rows.append(dict(hs6=hs6, reporterISO=rep, period=label,
-                                 china_exports_to=e, importer_imports_from_china=m,
+                                 china_exports_total=e, importer_imports_total=m,
+                                 china_exports_usd_m_per_month=round(e / n / 1e6, 3),
+                                 importer_imports_usd_m_per_month=round(m / n / 1e6, 3),
                                  ratio_imp_over_exp=round(m / e, 2) if e > 0 else np.nan))
     return pd.DataFrame(rows)
 
@@ -238,7 +250,8 @@ def _fmt_exports_md(ex: pd.DataFrame) -> str:
             "controlled HS8 codes, by destination. Pre = 2021-01 to 2023-07, "
             "post = 2023-08 to 2024-11. This says directly whether shipments to "
             "each importer stopped. Pre is 31 months and post is 16, so compare "
-            "the per-month columns, not the totals.\n\n"
+            "the per-month and percent-of-months columns, not the totals or the "
+            "active-month counts.\n\n"
             + ex.to_markdown(index=False) + "\n\n"
             "Note: the United States received zero controlled Ga/Ge from China in "
             "all 16 post-months, while still importing magnesium, indium and "
@@ -253,11 +266,13 @@ def _fmt_prepost_md(pp: pd.DataFrame) -> str:
         show[c] = (100 * show[c]).round(1)
     show = show[["hs6", "reporterISO", "share_value_pre", "share_value_post",
                  "d_share_value_pp", "share_weight_pre", "share_weight_post",
-                 "d_share_weight_pp"]]
+                 "d_share_weight_pp", "n_weight_months_pre", "n_weight_months_post"]]
     return ("### China's share of imports, pre vs post (aggregate, %)\n\n"
             "Pre = 2021-01 to 2023-07, post = 2023-08 to 2024-11. `d_..._pp` is "
             "the change in percentage points. 811292/811299 bundle several "
-            "metals, so read as a signal, not a clean gallium/germanium measure.\n\n"
+            "metals, so read as a signal, not a clean gallium/germanium measure. "
+            "Weight shares use only months with usable weights; `n_weight_months` "
+            "counts them (out of 31 pre and 16 post).\n\n"
             + show.to_markdown(index=False) + "\n")
 
 

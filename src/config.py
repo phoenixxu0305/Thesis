@@ -50,6 +50,10 @@ EVENT_MONTH = "2023-08"       # first post month; event time k = 0 here
 PRE_END = "2023-07"
 POST_START = "2023-08"
 
+# Months in each period. Totals over these periods are not comparable; divide
+# by these before comparing levels.
+PERIOD_MONTHS = {"pre": 31, "post": 16}
+
 # Reference month for the event-study plots. The PRD suggests June 2023, just
 # before the July 2023 export rush. NOT yet confirmed by Phoenix -> see the
 # open question logged in docs/decisions.md.

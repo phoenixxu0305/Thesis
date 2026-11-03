@@ -145,6 +145,32 @@ def test_unit_value_skips_months_without_w00_weight():
 def test_china_export_changes_are_per_month():
     ex, _ = analysis_b.china_exports_to_importers()
     r = ex[ex["iso3"] == "KOR"].iloc[0]
-    assert r["pre_usd_m_per_month"] == pytest.approx(r["pre_value_usd_m"] / 31, abs=1e-3)
-    assert r["post_usd_m_per_month"] == pytest.approx(r["post_value_usd_m"] / 16, abs=1e-3)
+    assert r["pre_usd_m_per_month"] == pytest.approx(r["pre_total_usd_m"] / 31, abs=1e-3)
+    assert r["post_usd_m_per_month"] == pytest.approx(r["post_total_usd_m"] / 16, abs=1e-3)
     assert "pct_change" not in ex.columns
+    assert r["active_pct_post"] == pytest.approx(100 * r["active_months_post"] / 16, abs=.05)
+
+
+def test_period_lengths_match_the_window():
+    n = len(pd.period_range(C.SAMPLE_START, C.PRE_END, freq="M"))
+    m = len(pd.period_range(C.POST_START, C.SAMPLE_END, freq="M"))
+    assert C.PERIOD_MONTHS == {"pre": n, "post": m}
+
+
+# --- weight shares --------------------------------------------------------
+def test_weight_months_keeps_true_zeros_and_drops_unknowns():
+    world = {202101: (100.0, 10.0), 202102: (100.0, 10.0), 202103: (100.0, np.nan)}
+    china = {202101: (10.0, np.nan), 202103: (10.0, 5.0)}  # 202102: no China row
+    m = io.weight_months(_rows(world, china))
+    assert m["ym"].tolist() == [202102]
+    assert m["china_w"].iloc[0] == 0
+
+
+def test_analysis_b_weight_shares_are_possible(imp):
+    bundle = imp[imp["hs6"].isin(analysis_b.PRODUCTS)]
+    pp = analysis_b.prepost_table(bundle)
+    ts = analysis_b.share_timeseries(bundle)
+    assert pp[["share_weight_pre", "share_weight_post"]].max().max() <= 1
+    assert ts["share_weight"].max() <= 1
+    kor = pp[(pp["reporterISO"] == "KOR") & (pp["hs6"] == "810411")].iloc[0]
+    assert kor["share_weight_pre"] == pytest.approx(0.998, abs=.001)
