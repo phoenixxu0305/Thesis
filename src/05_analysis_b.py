@@ -100,6 +100,46 @@ def prepost_table(p: pd.DataFrame) -> pd.DataFrame:
     return wide.sort_values(["hs6", "reporterISO"])
 
 
+def importer_unit_values(p: pd.DataFrame) -> pd.DataFrame:
+    """Importer-side unit value (USD/kg = value / net weight), pre and post,
+    for imports from the world (W00) and from China. Sum of value over sum of
+    weight, on rows with a positive weight only, so a weightless month adds no
+    value. Run once on all such rows and once without estimated weights."""
+    sel = p[(p["is_world"] | p["is_china"]) & (p["weight"] > 0)].copy()
+    sel["partner"] = np.where(sel["is_world"], "world", "china")
+    rows = []
+    for (rep, hs6, partner), g in sel.groupby(["reporterISO", "hs6", "partner"]):
+        r = dict(reporterISO=rep, hs6=hs6, partner=partner)
+        for label, (lo, hi) in {"pre": PRE, "post": POST}.items():
+            w = g[g["ym"].between(lo, hi)]
+            for suf, x in {"": w, "_excl_est": w[~w["isNetWgtEstimated"].astype(bool)]}.items():
+                r[f"uv{suf}_{label}"] = (x["value"].sum() / x["weight"].sum()
+                                         if len(x) else np.nan)
+                r[f"n_months{suf}_{label}"] = x["ym"].nunique()
+        for suf in ["", "_excl_est"]:
+            r[f"pct_change{suf}"] = 100 * (r[f"uv{suf}_post"] / r[f"uv{suf}_pre"] - 1)
+        rows.append(r)
+    out = pd.DataFrame(rows)
+    order = ["reporterISO", "hs6", "partner",
+             "uv_pre", "uv_post", "pct_change", "n_months_pre", "n_months_post",
+             "uv_excl_est_pre", "uv_excl_est_post", "pct_change_excl_est",
+             "n_months_excl_est_pre", "n_months_excl_est_post"]
+    return out[order].sort_values(["hs6", "reporterISO", "partner"]).round(2)
+
+
+def _fmt_unit_values_md(uv: pd.DataFrame) -> str:
+    return ("### Importer-side unit values, pre vs post (USD per kg)\n\n"
+            "Unit value = import value / net weight, summed over the period, on "
+            "rows with a positive weight. `partner` world is the W00 total; "
+            "china is imports from China. `_excl_est` leaves out rows whose "
+            "weight Comtrade flags as estimated. `n_months` counts months used "
+            "(out of 31 pre and 16 post). 811292 and 811299 bundle gallium and "
+            "germanium with indium, niobium and vanadium, so their unit values "
+            "mix metals with very different prices and shift with the mix, not "
+            "only with prices. Descriptive only.\n\n"
+            + uv.to_markdown(index=False) + "\n")
+
+
 def top5_partners(p: pd.DataFrame) -> pd.DataFrame:
     """Top five source partners by value share, before and after, per importer."""
     countries = p[(~p["is_world"]) & (p["partnerISO"].apply(lambda s: bool(ISO3.match(str(s)))))]
@@ -288,6 +328,10 @@ def main() -> None:
     pp = prepost_table(p)
     pp.to_csv(C.OUT_TABLES / "analysis_b_prepost_shares.csv", index=False)
     (C.OUT_TABLES / "analysis_b_prepost_shares.md").write_text(_fmt_prepost_md(pp))
+
+    uv = importer_unit_values(p)
+    uv.to_csv(C.OUT_TABLES / "analysis_b_unit_values.csv", index=False)
+    (C.OUT_TABLES / "analysis_b_unit_values.md").write_text(_fmt_unit_values_md(uv))
 
     top = top5_partners(p)
     top.to_csv(C.OUT_TABLES / "analysis_b_top5_partners.csv", index=False)

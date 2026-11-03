@@ -85,8 +85,41 @@ ROWS = {
 }
 
 
+def metal_characteristics() -> pd.DataFrame:
+    """China's share of world production in 2022, one row per analysis metal,
+    from the USGS values transcribed in ``config.METAL_CHARACTERISTICS``. A row
+    with any missing number is marked TODO and its share left blank."""
+    records = []
+    for metal, m in C.METAL_CHARACTERISTICS.items():
+        codes = [h for h, v in C.HS8_MAPPING.items() if v[0] == metal]
+        ok = (m["china_production"] is not None
+              and m["world_production"] is not None and m["page"] is not None)
+        records.append({
+            "metal": metal,
+            "hs8_codes": " ".join(codes),
+            "group": C.HS8_MAPPING[codes[0]][1],
+            "year": 2022,
+            "usgs_table": m["table"],
+            "unit": m["unit"],
+            "china_production": m["china_production"],
+            "world_production": m["world_production"],
+            "china_share_world_production":
+                round(m["china_production"] / m["world_production"], 4) if ok else None,
+            "reserves_note": m["reserves_note"],
+            "source": C.USGS_SOURCE,
+            "page": m["page"],
+            "status": "ok" if ok else "TODO",
+        })
+    return pd.DataFrame(records)
+
+
 def main() -> None:
     C.OUT_TABLES.mkdir(parents=True, exist_ok=True)
+
+    mc = metal_characteristics()
+    mc.to_csv(C.OUT_TABLES / "metal_characteristics.csv", index=False)
+    print(f"Wrote metal_characteristics.csv ({(mc['status'] == 'TODO').sum()} "
+          "rows still TODO)")
 
     # independent corroboration: in-window median implied unit value per code
     ce = io.load_china_exports(window_only=True)

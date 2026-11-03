@@ -23,6 +23,11 @@ Specifications (PRD Phase 4):
                     reference month June 2023 (k = -2), before the July rush.
   3. Destination:   product x destination x month, a_pd + g_dt (more controls).
 
+Added beside these (2026-11-04), none replacing them:
+  - all three comparison groups in one table, each with its own RI p-value;
+  - unit-value DiD with price bounds for rows with value > 0, quantity = 0;
+  - baseline DiD with and without Abundance x Post (USGS production shares).
+
 Run:  python src/04_analysis_a.py
 """
 
@@ -84,7 +89,10 @@ def _pct(beta: float) -> float:
 # ---------------------------------------------------------------------------
 # Randomization inference: reassign the treated label across products.
 # ---------------------------------------------------------------------------
-def ri_pvalue(data, outcome, estimator, products, n_treated=4) -> tuple[float, int]:
+def ri_pvalue(data, outcome, estimator, products, n_treated=4,
+              extra="") -> tuple[float, int]:
+    """``extra`` adds regressors (e.g. " + abund_post") that stay fixed while
+    the treated label is permuted."""
     treated_set = frozenset(TREATED)
     obs_beta = None
     betas = []
@@ -93,7 +101,7 @@ def ri_pvalue(data, outcome, estimator, products, n_treated=4) -> tuple[float, i
         d["t"] = d["hs8"].isin(combo).astype(int)
         d["tp"] = d["t"] * d["post"]
         try:
-            m = _fit(d, outcome, estimator, rhs="tp")
+            m = _fit(d, outcome, estimator, rhs="tp" + extra)
             b = float(m.coef()["tp"])
         except Exception:
             b = np.nan
@@ -186,6 +194,240 @@ def run_destination() -> pd.DataFrame:
         except Exception as e:  # pragma: no cover
             rows.append(dict(outcome=outcome, estimator=est, note=f"failed: {e}"))
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
+# One table: every comparison group, with randomization inference for each
+# ---------------------------------------------------------------------------
+def run_by_comparison(d: pd.DataFrame) -> pd.DataFrame:
+    """Baseline DiD against both, indium only and magnesium only. Same model as
+    ``run_baseline``; the difference is that every group gets its own exact
+    randomization p-value (5, 15 and 35 assignments)."""
+    rows = []
+    for comp_name in ["both", "indium", "magnesium"]:
+        sub = d[d["hs8"].isin(TREATED + COMPARISONS[comp_name])].copy()
+        products = sorted(sub["hs8"].unique())
+        for outcome, est in SPECS:
+            m = _fit(sub, outcome, est)
+            p_ri, nperm = ri_pvalue(sub, outcome, est, products)
+            rows.append(dict(
+                comparison=comp_name, outcome=outcome, estimator=est,
+                beta=round(float(m.coef()["treated_post"]), 4),
+                se_cluster=round(float(m.se()["treated_post"]), 4),
+                p_cluster=round(float(m.pvalue()["treated_post"]), 4),
+                p_ri=round(p_ri, 4), n_perm=nperm,
+                min_p_ri=round(1 / nperm, 4),
+                pct_effect=round(_pct(float(m.coef()["treated_post"])), 1),
+                N=int(m._N), n_products=len(products)))
+    return pd.DataFrame(rows)
+
+
+def fmt_by_comparison_md(t: pd.DataFrame) -> str:
+    t = t.copy()
+    t["cell"] = t.apply(lambda r: f"{r['beta']:+.3f} ({r['se_cluster']:.3f}) "
+                        f"[{r['p_ri']:.3f}]", axis=1)
+    wide = t.pivot(index=["outcome", "estimator"], columns="comparison",
+                   values="cell")[["both", "indium", "magnesium"]]
+    wide = wide.reindex([(o, e) for o, e in SPECS]).reset_index()
+    perms = t.groupby("comparison")["n_perm"].first()
+    return "\n".join([
+        "### Baseline DiD by comparison group",
+        "",
+        "Coefficient on Treated x Post, cluster-robust SE by product in "
+        "parentheses, exact randomization p-value in brackets. Both magnesium "
+        "and indium stay in the main specification (`both`); the other two "
+        "columns are reported beside it, not as replacements.",
+        "",
+        f"Randomization assignments: both {perms['both']} (smallest possible "
+        f"p {1 / perms['both']:.3f}), indium only {perms['indium']} "
+        f"({1 / perms['indium']:.3f}), magnesium only {perms['magnesium']} "
+        f"({1 / perms['magnesium']:.3f}). With magnesium only, no result can "
+        "reach p < 0.2 by randomization.",
+        "",
+        wide.to_markdown(index=False),
+        ""])
+
+
+# ---------------------------------------------------------------------------
+# Price bounds for rows with value > 0 and quantity = 0 (Prof. Ma's suggestion)
+# ---------------------------------------------------------------------------
+BOUND_WINDOW = (io.WINDOW_START_YM, int(C.PRE_END.replace("-", "")))  # 2021-01..2023-07
+BOUND_PCTS = (0.05, 0.95)
+
+
+def price_bounds() -> pd.DataFrame:
+    """Per HS8 code, the 5th and 95th percentile of destination-row unit values
+    (value / quantity, quantity > 0) from January 2021 to July 2023, and the
+    in-window rows with value > 0 and quantity = 0 those bounds are applied to."""
+    ce = io.load_china_exports(window_only=True)
+    ce = ce[~ce["hs8"].isin(C.EXCLUDE_HS8)]
+    pre = ce[ce["ym"].between(*BOUND_WINDOW) & (ce["quantity"] > 0)]
+    b = pre.groupby("hs8")["unit_value"].quantile(list(BOUND_PCTS)).unstack()
+    b.columns = ["uv_p05", "uv_p95"]
+    b["n_rows_for_bounds"] = pre.groupby("hs8").size()
+    zq = ce[(ce["value"] > 0) & (ce["quantity"] == 0)]
+    g = zq.groupby("hs8")
+    b["n_zero_qty_rows"] = g.size().reindex(b.index).fillna(0).astype(int)
+    b["n_zero_qty_rows_post"] = (zq[zq["ym"] >= io.EVENT_YM].groupby("hs8").size()
+                                 .reindex(b.index).fillna(0).astype(int))
+    b["zero_qty_value_usd"] = g["value"].sum().reindex(b.index).fillna(0)
+    b["zero_qty_value_share"] = (b["zero_qty_value_usd"]
+                                 / ce.groupby("hs8")["value"].sum()).round(6)
+    return b.round({"uv_p05": 2, "uv_p95": 2}).reset_index()
+
+
+def bounded_panel(d: pd.DataFrame, bounds: pd.DataFrame) -> pd.DataFrame:
+    """Add the implied quantity of every value > 0, quantity = 0 row at each
+    price bound, then rebuild product-month unit values. A low price implies a
+    high quantity and so a low unit value. Months with no exports (value = 0)
+    have no price to bound and stay missing."""
+    ce = io.load_china_exports(window_only=True)
+    zq = ce[(ce["value"] > 0) & (ce["quantity"] == 0)].merge(bounds, on="hs8")
+    zq["q_low"] = zq["value"] / zq["uv_p05"]
+    zq["q_high"] = zq["value"] / zq["uv_p95"]
+    add = zq.groupby(["hs8", "ym"])[["q_low", "q_high"]].sum().reset_index()
+    out = d.merge(add, on=["hs8", "ym"], how="left")
+    out[["q_low", "q_high"]] = out[["q_low", "q_high"]].fillna(0)
+    for tag, col in [("low", "q_low"), ("high", "q_high")]:
+        q = out["quantity"] + out[col]
+        ok = (q > 0) & (out["value"] > 0)
+        out[f"log_unit_value_{tag}"] = np.log(out["value"].where(ok) / q.where(ok))
+    return out
+
+
+def run_price_bounds(d: pd.DataFrame, bounds: pd.DataFrame) -> pd.DataFrame:
+    """Unit-value DiD with the unit value as recorded, at the low price bound
+    and at the high price bound, for each comparison group."""
+    bp = bounded_panel(d, bounds)
+    variants = [("as_recorded", "log_unit_value"),
+                ("low_price_bound", "log_unit_value_low"),
+                ("high_price_bound", "log_unit_value_high")]
+    rows = []
+    for comp_name in ["both", "indium", "magnesium"]:
+        sub = bp[bp["hs8"].isin(TREATED + COMPARISONS[comp_name])].copy()
+        products = sorted(sub["hs8"].unique())
+        changed = int((sub["q_low"] > 0).sum())
+        for variant, outcome in variants:
+            m = _fit(sub, outcome, "ols")
+            p_ri, nperm = ri_pvalue(sub, outcome, "ols", products)
+            rows.append(dict(
+                comparison=comp_name, variant=variant,
+                beta=round(float(m.coef()["treated_post"]), 4),
+                se_cluster=round(float(m.se()["treated_post"]), 4),
+                p_cluster=round(float(m.pvalue()["treated_post"]), 4),
+                p_ri=round(p_ri, 4), n_perm=nperm,
+                pct_effect=round(_pct(float(m.coef()["treated_post"])), 1),
+                N=int(m._N),
+                n_product_months_adjusted=changed,
+                n_missing_no_exports=int((sub["value"] == 0).sum())))
+    out = pd.DataFrame(rows)
+    band = (out[out["variant"] != "as_recorded"].groupby("comparison")["beta"]
+            .agg(band_low="min", band_high="max"))
+    return out.merge(band, on="comparison")
+
+
+def fmt_price_bounds_md(bounds: pd.DataFrame, res: pd.DataFrame) -> str:
+    show = res[["comparison", "variant", "beta", "se_cluster", "p_cluster",
+                "p_ri", "pct_effect", "N", "n_product_months_adjusted",
+                "n_missing_no_exports"]]
+    return "\n".join([
+        "### Unit-value DiD with price bounds for zero-quantity rows",
+        "",
+        "Rows in China's export data with value > 0 and quantity = 0 are given a "
+        "quantity at two prices: the 5th and the 95th percentile of that HS8 "
+        "code's own destination-row unit values, January 2021 to July 2023. "
+        "Quantity = value / price. Product-month unit values are then rebuilt. "
+        "`as_recorded` is the existing baseline (those rows add value but no "
+        "quantity). Months with no exports at all (value = 0) have no price to "
+        "bound and stay missing in every variant (`n_missing_no_exports`). "
+        "Brackets of the band are the low- and high-bound estimates.",
+        "",
+        "Bounds by code:",
+        "",
+        bounds.to_markdown(index=False),
+        "",
+        show.to_markdown(index=False),
+        ""])
+
+
+# ---------------------------------------------------------------------------
+# Abundance control: China's share of world production (USGS, 2022) x Post
+# ---------------------------------------------------------------------------
+def abundance_shares() -> dict:
+    """metal -> China's 2022 share of world production, or None if TODO."""
+    mc = pd.read_csv(C.OUT_TABLES / "metal_characteristics.csv")
+    return {r.metal: (None if r.status != "ok" else float(r.china_share_world_production))
+            for r in mc.itertuples()}
+
+
+def _two_way_demean(s: pd.Series, d: pd.DataFrame) -> pd.Series:
+    """Residual after product and month means; exact on a balanced panel."""
+    return (s - s.groupby(d["hs8"]).transform("mean")
+            - s.groupby(d["ym"]).transform("mean") + s.mean())
+
+
+def run_abundance(d: pd.DataFrame, shares: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Baseline DiD without and with Abundance x Post, for each comparison
+    group, plus how much Abundance varies and how it lines up with Treated x
+    Post. Does not run while any metal's share is missing."""
+    missing = sorted(k for k in ["germanium", "gallium", "magnesium", "indium"]
+                     if shares.get(k) is None)
+    if missing:
+        note = ("not run: USGS share is TODO for " + ", ".join(missing)
+                + " in metal_characteristics.csv")
+        return pd.DataFrame([dict(status=note)]), pd.DataFrame([dict(status=note)])
+    d = d.copy()
+    d["abundance"] = d["metal"].map(shares)
+    d["abund_post"] = d["abundance"] * d["post"]
+    rows, var = [], []
+    for comp_name in ["both", "indium", "magnesium"]:
+        sub = d[d["hs8"].isin(TREATED + COMPARISONS[comp_name])].copy()
+        products = sorted(sub["hs8"].unique())
+        a = sub.groupby("hs8")["abundance"].first()
+        var.append(dict(
+            comparison=comp_name, n_products=len(products),
+            n_distinct_values=int(a.nunique()),
+            abundance_min=round(a.min(), 4), abundance_max=round(a.max(), 4),
+            abundance_sd_across_products=round(a.std(ddof=0), 4),
+            corr_raw=round(sub["abund_post"].corr(sub["treated_post"]), 4),
+            corr_after_fe=round(_two_way_demean(sub["abund_post"], sub).corr(
+                _two_way_demean(sub["treated_post"].astype(float), sub)), 4)))
+        for outcome, est in SPECS:
+            for label, extra in [("without", ""), ("with", " + abund_post")]:
+                m = _fit(sub, outcome, est, rhs="treated_post" + extra)
+                cf, se, pv = m.coef(), m.se(), m.pvalue()
+                dropped = extra != "" and "abund_post" not in cf.index
+                p_ri, nperm = ri_pvalue(sub, outcome, est, products, extra=extra)
+                rows.append(dict(
+                    comparison=comp_name, outcome=outcome, estimator=est,
+                    abundance_control=label,
+                    beta=round(float(cf["treated_post"]), 4),
+                    se_cluster=round(float(se["treated_post"]), 4),
+                    p_cluster=round(float(pv["treated_post"]), 4),
+                    p_ri=round(p_ri, 4), n_perm=nperm,
+                    beta_abund_post=(round(float(cf["abund_post"]), 4)
+                                     if extra and not dropped else np.nan),
+                    se_abund_post=(round(float(se["abund_post"]), 4)
+                                   if extra and not dropped else np.nan),
+                    note="abund_post dropped as collinear" if dropped else "",
+                    N=int(m._N)))
+    return pd.DataFrame(rows), pd.DataFrame(var)
+
+
+def fmt_abundance_md(res: pd.DataFrame, var: pd.DataFrame) -> str:
+    head = ["### Baseline DiD with and without Abundance x Post", "",
+            "Abundance is China's share of world production of each metal in "
+            "2022 (USGS), from `metal_characteristics.csv`. Abundance x Post "
+            "lets metals China dominates move differently after August 2023, "
+            "whatever their treatment status. `corr_after_fe` is the correlation "
+            "of Abundance x Post with Treated x Post after removing product and "
+            "month means, which is the variation the regression actually uses. "
+            "Computed on the balanced panel; log outcomes drop zero months.", ""]
+    if "status" in res.columns:
+        return "\n".join(head + [f"**{res['status'].iloc[0]}**", ""])
+    return "\n".join(head + ["Variation in Abundance:", "",
+                             var.to_markdown(index=False), "",
+                             res.to_markdown(index=False), ""])
 
 
 # ---------------------------------------------------------------------------
@@ -433,6 +675,21 @@ def main() -> None:
         "in the same month, which is a thin slice, so treat this as a controlled "
         "cross-check of the product-month result, not a more precise estimate.\n\n"
         + dest.to_markdown(index=False) + "\n")
+
+    byc = run_by_comparison(d)
+    byc.to_csv(C.OUT_TABLES / "analysis_a_by_comparison.csv", index=False)
+    (C.OUT_TABLES / "analysis_a_by_comparison.md").write_text(fmt_by_comparison_md(byc))
+
+    bounds = price_bounds()
+    pb = run_price_bounds(d, bounds)
+    bounds.to_csv(C.OUT_TABLES / "analysis_a_price_bounds_by_code.csv", index=False)
+    pb.to_csv(C.OUT_TABLES / "analysis_a_price_bounds.csv", index=False)
+    (C.OUT_TABLES / "analysis_a_price_bounds.md").write_text(fmt_price_bounds_md(bounds, pb))
+
+    ab, ab_var = run_abundance(d, abundance_shares())
+    ab.to_csv(C.OUT_TABLES / "analysis_a_abundance.csv", index=False)
+    ab_var.to_csv(C.OUT_TABLES / "analysis_a_abundance_variation.csv", index=False)
+    (C.OUT_TABLES / "analysis_a_abundance.md").write_text(fmt_abundance_md(ab, ab_var))
 
     figs = event_study_figures(d)
 

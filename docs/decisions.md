@@ -3,6 +3,91 @@
 Running record of decisions, with date and reason. Every dropped row and every
 specification choice goes here. Newest entries at the top.
 
+## 2026-11-04 - Price bounds, comparison-group table, abundance control
+
+Requested by Phoenix (item 1 is Prof. Ma's suggestion). Branch
+`analysis-a-bounds-abundance`. Existing specifications and tables are
+unchanged; everything below is added beside them. Phase 7 not started.
+
+- **Housekeeping.** The 2026-11-02 work (pre-period tests, weight-share fix,
+  period-length audit) was uncommitted on `analysis-c-placebo`. It is committed
+  as-is as its own commit on the new branch, before this work.
+
+### 1. Price bounds for value > 0, quantity = 0 rows (`04_analysis_a.py`)
+- **Rows affected.** 104 in-window destination rows with value > 0 and
+  quantity = 0 (108 including germanium oxide, which stays excluded). They are
+  at most 0.5% of any code's in-window value. In the `both` sample they touch
+  71 product-months. Only one product-month had no quantity at all (unwrought
+  germanium, October 2024); it gains a unit value, so N rises from 295 to 296.
+- **Bounds.** For each HS8 code, the 5th and 95th percentile of its own
+  destination-row unit values (value / quantity, quantity > 0), January 2021 to
+  July 2023, unweighted. Destination rows, not product-months, because the rows
+  being bounded are destination rows. Magnesium has no zero-quantity rows.
+  Bounds by code: `analysis_a_price_bounds_by_code.csv`.
+- **Method.** Implied quantity = value / bound, added to the product-month
+  quantity, then unit value rebuilt as value / quantity. The low price gives the
+  high quantity. Both bounds lower the product-month unit value compared with
+  the recorded data, which counted these rows' value but no quantity.
+- **Months with no exports stay missing.** 33 product-months with value = 0
+  have no price to bound and are missing in every variant.
+- **Result.** Unit-value DiD vs both: as recorded +0.069, band +0.062 to
+  +0.078, RI p 0.86 to 0.89. Indium only: -0.161 to -0.146. Magnesium only:
+  +0.507 to +0.523. The rows are too small to move the result.
+  `analysis_a_price_bounds.{csv,md}`.
+
+### 1b. Importer-side unit values (`05_analysis_b.py`)
+- Value / net weight, pre and post, for 811292, 811299 and 810411, from the
+  world (W00) and from China, each importer. Sum of value over sum of weight on
+  rows with a positive weight, and again without estimated-weight rows.
+  `analysis_b_unit_values.{csv,md}`.
+- **Gap found.** Every W00 weight is flagged estimated for DEU 811292, DEU 811299
+  and USA 810411, so those have no unit value without estimated weights. Shown
+  as blank, not zero. US 811292 and 811299 have usable weights in only 19 of 31
+  pre months.
+
+### 2. Comparison groups (`04_analysis_a.py`)
+- Magnesium and indium both stay in the main specification. New table
+  `analysis_a_by_comparison.{csv,md}` puts both, indium only and magnesium only
+  side by side, each with its own exact randomization p-value (35, 15 and 5
+  assignments; smallest possible p 0.029, 0.067, 0.2). Coefficients match
+  `analysis_a_baseline.csv`, which already had the three groups but RI for
+  `both` only. Nothing dropped.
+
+### 3. Abundance control (`03_mapping.py`, `04_analysis_a.py`)
+- **USGS values NOT entered. All four rows TODO.** The four USGS Mineral
+  Commodity Summaries PDFs (2023 and 2024 editions) returned HTTP 403 to
+  automated fetches, and a direct download was refused by the session's
+  permission check. No value was filled from memory. Values, the edition and the
+  page for each row must come from Phoenix.
+- **Where values live.** Transcribed figures go in
+  `config.METAL_CHARACTERISTICS` (China production, world production, unit,
+  table name, page). `03_mapping.py` writes `metal_characteristics.csv` and
+  computes the share. A row without both numbers and a page stays TODO.
+- **Reserves.** Recorded as "USGS does not report reserves" for gallium, indium
+  and magnesium metal, per Phoenix. Not yet checked against the pages.
+  Germanium's reserves line is TODO.
+- **Specification added, not substituted.** Abundance_m x Post_t added to the
+  baseline DiD (product and month fixed effects, cluster by product), reported
+  with and without it, for all three comparison groups and five outcomes. RI
+  permutes the treated label and holds Abundance fixed.
+- **Variation report.** Per comparison group: distinct values, min, max, SD
+  across products, raw correlation of Abundance x Post with Treated x Post, and
+  the correlation after removing product and month means (the variation the
+  regression uses). `analysis_a_abundance_variation.csv`.
+- **Identification warning, known before seeing data.** Abundance varies only
+  across four metals. If germanium and gallium have equal shares, and magnesium
+  and indium do too, Abundance x Post is perfectly collinear with Treated x
+  Post and is dropped. A test confirms the code detects this. Near-equal shares
+  will give a very high `corr_after_fe` and unstable estimates.
+- **Until filled in** the scripts write "not run" tables and the tests check
+  that.
+
+### Reproducibility note (pre-existing, not fixed)
+- `analysis_a_pretrend_coefs.csv` interval bounds for the magnesium-only rows
+  differ in the 4th decimal between runs of the same code. Coefficients do not.
+  Likely floating-point noise in the near-singular 5-cluster covariance. To
+  resolve in Phase 9 (rounding or single-threaded BLAS).
+
 ## 2026-11-01 — Phase 0 setup
 
 - **Repo created at `~/thesis`** with the layout from the PRD. Reason: Phoenix

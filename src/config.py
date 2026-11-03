@@ -94,6 +94,36 @@ HS8_MAPPING = {
 
 EXCLUDE_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "exclude"]
 
+# ---------------------------------------------------------------------------
+# Metal characteristics: China's share of world production, 2022 (USGS)
+# ---------------------------------------------------------------------------
+# Used for the Abundance x Post control in Analysis A and written out by
+# src/03_mapping.py to output/tables/metal_characteristics.csv. Every number
+# must be transcribed from the named USGS page. None means not yet transcribed:
+# the row is marked TODO and the abundance regressions do not run. The USGS
+# PDFs could not be fetched on 2026-11-04 (server refused automated requests),
+# so all values below are still TODO. Do not fill any value from memory.
+USGS_SOURCE = ("U.S. Geological Survey. (TODO: 2023 or 2024). Mineral commodity "
+               "summaries TODO. U.S. Geological Survey.")
+METAL_CHARACTERISTICS = {
+    # metal: production figures for 2022 in the USGS world production table
+    "germanium": dict(table="TODO", unit="TODO", china_production=None,
+                      world_production=None, page=None,
+                      reserves_note="TODO: check whether USGS reports reserves"),
+    "gallium":   dict(table="TODO", unit="TODO", china_production=None,
+                      world_production=None, page=None,
+                      reserves_note="USGS does not report reserves (per Phoenix, "
+                                    "page not yet checked)"),
+    "magnesium": dict(table="TODO", unit="TODO", china_production=None,
+                      world_production=None, page=None,
+                      reserves_note="USGS does not report reserves for magnesium "
+                                    "metal (per Phoenix, page not yet checked)"),
+    "indium":    dict(table="TODO", unit="TODO", china_production=None,
+                      world_production=None, page=None,
+                      reserves_note="USGS does not report reserves (per Phoenix, "
+                                    "page not yet checked)"),
+}
+
 TREATED_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "treated"]
 COMPARISON_HS8 = [c for c, v in HS8_MAPPING.items() if v[1].startswith("comparison")]
 

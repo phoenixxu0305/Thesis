@@ -121,6 +121,62 @@ create it. The negative PPML trend against indium works the other way and
 would overstate a level decline. With five or six products none of these tests
 is strong.
 
+### All three comparison groups in one table
+
+Magnesium and indium both stay in the main comparison. The table
+`analysis_a_by_comparison.md` (from `src/04_analysis_a.py`) shows the same
+model against both, indium only and magnesium only, each with its own exact
+randomization p-value.
+
+- The fall in log quantity shows up against every group: -1.12 (both), -1.25
+  (indium only), -1.01 (magnesium only). RI p-values are 0.057, 0.067 and 0.2.
+  The last two are the smallest values those tests can produce, so no group can
+  do better by randomization.
+- Log value is much weaker against magnesium alone (-0.47, RI p 0.6) than
+  against indium alone (-1.38, RI p 0.067).
+- The unit value changes sign. It is -0.155 against indium and +0.515 against
+  magnesium. The magnesium figure reflects magnesium's own price swings
+  (its unit value tripled between October 2021 and May 2022), not a clear rise
+  in gallium and germanium prices. With magnesium alone the RI p is 0.4.
+
+The groups pull in different directions, which is why the main specification
+keeps both.
+
+### Bounding the price where quantity is missing
+
+Some rows in China's data have a value but a quantity of zero, so no price can
+be read from them. Following Prof. Ma's suggestion, each such row is given a
+quantity at a low price and at a high price, the 5th and 95th percentile of
+that code's own prices from January 2021 to July 2023. The unit-value
+regression is then re-run at each bound (`analysis_a_price_bounds.md`).
+
+- There are 104 such rows. Together they are at most 0.5% of any code's
+  export value, so they barely matter.
+- Against both comparison groups, the unit-value effect is +0.069 as recorded
+  and lies between +0.062 and +0.078 across the two bounds. RI p is 0.86 to
+  0.89. The "no detectable price change" result does not depend on these rows.
+- Indium only: -0.161 to -0.146. Magnesium only: +0.507 to +0.523.
+- Months in which a code exported nothing at all (33 product-months, value
+  also zero) have no price to bound. They stay missing. This includes the
+  August 2023 stop, so the bounds cannot tell us what the price was when
+  exports stopped.
+
+### Abundance control: waiting for USGS figures
+
+The plan is to add China's share of world production of each metal (USGS,
+2022) interacted with Post, to check whether metals China dominates simply
+moved differently after August 2023. **This has not been run.** The USGS figures
+could not be downloaded in this session, and no number has been filled in from
+memory. `output/tables/metal_characteristics.csv` lists the four metals as TODO.
+Once the figures and page numbers are entered in `src/config.py`, the scripts
+produce the with and without table and the variation report automatically.
+
+One warning for when it runs. Abundance only varies across four metals. If
+gallium and germanium have similar shares, and so do magnesium and indium, the
+control will be almost the same as Treated x Post, and the regression cannot
+tell them apart. `analysis_a_abundance_variation.csv` will show this as a
+correlation near 1 after fixed effects.
+
 ### One-line summary
 
 There is clear descriptive evidence of a July 2023 export rush and an August 2023
@@ -194,6 +250,25 @@ moved, although shipments became less regular, with trade in 13 of 16 post
 months. The post period also follows the July 2023 rush, which sits in the pre
 period and raises its average. This is the most direct evidence in the thesis
 that the controls bit, and that they bit the US hardest.
+
+### Importer-side unit values
+
+Unit value here is import value divided by net weight, in US dollars per kg
+(`analysis_b_unit_values.md`, from `src/05_analysis_b.py`). It is shown for
+imports from the world and from China, with and without estimated weights.
+
+- Magnesium, the comparison, got cheaper for every importer: world unit values
+  fell 25% to 39% between the pre and post periods.
+- The unwrought bundle 811292 moved in different directions. Imports from the
+  world rose in unit value for Korea (+26%) and Germany (+54%), and fell for
+  Japan (-22%), with the US flat (-1%). Imports from China rose for Korea (+23%)
+  and fell elsewhere (Germany -17%, Japan and the US -4%).
+- Germany's world figures for 811292 and 811299, and the US world figure for
+  magnesium, rest entirely on estimated weights. There is no version without
+  them, so the Germany +54% is the least reliable number in the table.
+- 811292 and 811299 mix gallium and germanium with indium, niobium and
+  vanadium. A change in their unit value can come from a change in which metals
+  are shipped, not only from price. Read these as signals, not price effects.
 
 ### Mirror check
 
