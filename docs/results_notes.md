@@ -161,21 +161,25 @@ regression is then re-run at each bound (`analysis_a_price_bounds.md`).
   August 2023 stop, so the bounds cannot tell us what the price was when
   exports stopped.
 
-### Abundance control: waiting for USGS figures
+### Abundance control: waiting for a germanium figure
 
 The plan is to add China's share of world production of each metal (USGS,
 2022) interacted with Post, to check whether metals China dominates simply
-moved differently after August 2023. **This has not been run.** The USGS figures
-could not be downloaded in this session, and no number has been filled in from
-memory. `output/tables/metal_characteristics.csv` lists the four metals as TODO.
-Once the figures and page numbers are entered in `src/config.py`, the scripts
-produce the with and without table and the variation report automatically.
+moved differently after August 2023. **This has not been run.**
+
+Three of the four shares are in `output/tables/metal_characteristics.csv`, each
+with its USGS source and page: gallium 98.4%, magnesium 88.9% and indium 67.1%.
+USGS does not publish any figure for germanium production, because most
+producers do not report it. Without germanium the control cannot be built for
+all treated codes, and no number has been filled in.
 
 One warning for when it runs. Abundance only varies across four metals. If
 gallium and germanium have similar shares, and so do magnesium and indium, the
 control will be almost the same as Treated x Post, and the regression cannot
 tell them apart. `analysis_a_abundance_variation.csv` will show this as a
-correlation near 1 after fixed effects.
+correlation near 1 after fixed effects. Magnesium and indium already differ
+(88.9% and 67.1%), so the two cannot be exactly the same, but they may still be
+close if germanium turns out near gallium's 98%.
 
 ### One-line summary
 

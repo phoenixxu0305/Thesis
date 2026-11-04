@@ -115,8 +115,22 @@ def test_metal_characteristics_never_invents():
     assert mc.loc[ok, ["china_production", "world_production", "page"]].notna().all().all()
     assert mc.loc[~ok, "china_share_world_production"].isna().all()
     assert mc.loc[ok, "china_share_world_production"].between(0, 1).all()
-    for metal in ["gallium", "indium", "magnesium"]:
-        assert "not report reserves" in mc.set_index("metal").loc[metal, "reserves_note"]
+    assert mc["reserves_note"].str.startswith("Not reported").all()
+    assert mc["page"].notna().all()
+
+
+def test_usgs_values_as_transcribed():
+    """Guards the transcription against the supplied USGS pages."""
+    mc = pd.read_csv(TABLES / "metal_characteristics.csv").set_index("metal")
+    expect = {"gallium": (600_000, 610_000), "magnesium": (933_300, 1_050_000),
+              "indium": (670_000, 999_000)}
+    for metal, (china, world) in expect.items():
+        assert mc.loc[metal, "china_production"] == china
+        assert mc.loc[metal, "world_production"] == world
+        assert mc.loc[metal, "status"] == "ok"
+    # USGS gives no germanium production figure, so it must stay TODO
+    assert mc.loc["germanium", "status"] == "TODO"
+    assert pd.isna(mc.loc["germanium", "china_share_world_production"])
 
 
 def test_abundance_output_matches_status():

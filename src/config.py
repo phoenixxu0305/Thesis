@@ -99,29 +99,52 @@ EXCLUDE_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "exclude"]
 # ---------------------------------------------------------------------------
 # Used for the Abundance x Post control in Analysis A and written out by
 # src/03_mapping.py to output/tables/metal_characteristics.csv. Every number
-# must be transcribed from the named USGS page. None means not yet transcribed:
-# the row is marked TODO and the abundance regressions do not run. The USGS
-# PDFs could not be fetched on 2026-11-04 (server refused automated requests),
-# so all values below are still TODO. Do not fill any value from memory.
-USGS_SOURCE = ("U.S. Geological Survey. (TODO: 2023 or 2024). Mineral commodity "
-               "summaries TODO. U.S. Geological Survey.")
+# must be transcribed from the named USGS page. None means not available: the
+# row is marked TODO and the abundance regressions do not run. Transcribed on
+# 2026-11-04 from PDFs Phoenix supplied. Do not fill any value from memory.
+# World totals are rounded by USGS to three significant digits.
 METAL_CHARACTERISTICS = {
-    # metal: production figures for 2022 in the USGS world production table
-    "germanium": dict(table="TODO", unit="TODO", china_production=None,
-                      world_production=None, page=None,
-                      reserves_note="TODO: check whether USGS reports reserves"),
-    "gallium":   dict(table="TODO", unit="TODO", china_production=None,
-                      world_production=None, page=None,
-                      reserves_note="USGS does not report reserves (per Phoenix, "
-                                    "page not yet checked)"),
-    "magnesium": dict(table="TODO", unit="TODO", china_production=None,
-                      world_production=None, page=None,
-                      reserves_note="USGS does not report reserves for magnesium "
-                                    "metal (per Phoenix, page not yet checked)"),
-    "indium":    dict(table="TODO", unit="TODO", china_production=None,
-                      world_production=None, page=None,
-                      reserves_note="USGS does not report reserves (per Phoenix, "
-                                    "page not yet checked)"),
+    "germanium": dict(
+        table="World Refinery Production and Reserves (text only, no table)",
+        unit="kg", china_production=None, world_production=None, page="p. 81",
+        source="Tolcin, A. C. (2024). Germanium. In Mineral commodity summaries "
+               "2024 (pp. 80-81). U.S. Geological Survey.",
+        reserves_note="Not reported: 'data were generally not available on the "
+                      "reserves of these deposits' (p. 81).",
+        note="TODO: USGS reports no world germanium production. 'Because most "
+             "producers do not publicly report germanium production, global "
+             "production data were limited' (p. 81). Needs another source."),
+    "gallium": dict(
+        table="World Production and Reserves, primary production, 2022",
+        unit="kg", china_production=600_000, world_production=610_000, page="p. 75",
+        source="Jaskula, B. W. (2024). Gallium. In Mineral commodity summaries "
+               "2024 (pp. 74-75). U.S. Geological Survey.",
+        reserves_note="Not reported: 'Quantitative estimates of reserves were "
+                      "not available' (p. 75).",
+        note="Primary low-purity gallium. World total is 'World total "
+             "(rounded)'. Text on p. 75: 'China accounted for 98% of worldwide "
+             "primary low-purity gallium production.'"),
+    "magnesium": dict(
+        table="Table 8, Magnesium: primary world production, 2022",
+        unit="metric tons", china_production=933_300, world_production=1_050_000,
+        page="p. 45.10",
+        source="Bray, E. L. (2025). Magnesium. In 2022 minerals yearbook "
+               "(advance release, pp. 45.1-45.10). U.S. Geological Survey.",
+        reserves_note="Not reported for magnesium metal (per Phoenix). The "
+                      "supplied Minerals Yearbook chapter has no reserves section.",
+        note="United States withheld (W) and not included in the total. Text on "
+             "p. 45.3: China 'accounted for 89% of world production (excluding "
+             "production in the United States)'."),
+    "indium": dict(
+        table="Table 3, Indium: world refinery production, 2022",
+        unit="kg", china_production=670_000, world_production=999_000,
+        page="p. 35.6",
+        source="Stewart, A. A. (2025). Indium. In 2022 minerals yearbook "
+               "(advance release, pp. 35.1-35.6). U.S. Geological Survey.",
+        reserves_note="Not reported (per Phoenix). The supplied Minerals "
+                      "Yearbook chapter has no reserves section.",
+        note="Refinery production. China's 2022 figure is marked estimated (e). "
+             "Text on p. 35.2: 670 t, '67% of global primary refined production'."),
 }
 
 TREATED_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "treated"]

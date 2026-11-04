@@ -106,9 +106,10 @@ def metal_characteristics() -> pd.DataFrame:
             "china_share_world_production":
                 round(m["china_production"] / m["world_production"], 4) if ok else None,
             "reserves_note": m["reserves_note"],
-            "source": C.USGS_SOURCE,
+            "source": m["source"],
             "page": m["page"],
             "status": "ok" if ok else "TODO",
+            "note": m["note"],
         })
     return pd.DataFrame(records)
 

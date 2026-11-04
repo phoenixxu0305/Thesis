@@ -54,18 +54,38 @@ unchanged; everything below is added beside them. Phase 7 not started.
   `both` only. Nothing dropped.
 
 ### 3. Abundance control (`03_mapping.py`, `04_analysis_a.py`)
-- **USGS values NOT entered. All four rows TODO.** The four USGS Mineral
-  Commodity Summaries PDFs (2023 and 2024 editions) returned HTTP 403 to
-  automated fetches, and a direct download was refused by the session's
-  permission check. No value was filled from memory. Values, the edition and the
-  page for each row must come from Phoenix.
-- **Where values live.** Transcribed figures go in
-  `config.METAL_CHARACTERISTICS` (China production, world production, unit,
-  table name, page). `03_mapping.py` writes `metal_characteristics.csv` and
-  computes the share. A row without both numbers and a page stays TODO.
-- **Reserves.** Recorded as "USGS does not report reserves" for gallium, indium
-  and magnesium metal, per Phoenix. Not yet checked against the pages.
-  Germanium's reserves line is TODO.
+- **Fetching failed, so Phoenix supplied the PDFs.** USGS returned HTTP 403 to
+  automated fetches and a direct download was refused by the session's
+  permission check. Phoenix then supplied four USGS documents in the chat. The
+  values were transcribed from them. Nothing was filled from memory. Copies of
+  the PDFs should be saved under `docs/` so the transcription can be rechecked.
+- **Values entered** (`config.METAL_CHARACTERISTICS`, written to
+  `metal_characteristics.csv` by `03_mapping.py`):
+
+  | Metal | China 2022 | World 2022 | Share | Source, page |
+  |---|---|---|---|---|
+  | Gallium | 600,000 kg | 610,000 kg | 0.984 | MCS 2024, p. 75 (primary production) |
+  | Magnesium | 933,300 t | 1,050,000 t | 0.889 | 2022 Minerals Yearbook, Table 8, p. 45.10 |
+  | Indium | 670,000 kg (e) | 999,000 kg | 0.671 | 2022 Minerals Yearbook, Table 3, p. 35.6 |
+  | Germanium | not reported | not reported | TODO | MCS 2024, p. 81 |
+
+- **Germanium stays TODO.** USGS publishes no germanium production figures:
+  "Because most producers do not publicly report germanium production, global
+  production data were limited" (MCS 2024, p. 81). The abundance regressions
+  therefore still do not run. Phoenix to decide (see open questions).
+- **Mixed sources, noted.** Gallium comes from Mineral Commodity Summaries
+  2024. Magnesium and indium come from the 2022 Minerals Yearbook (advance
+  releases, 2025), the more final figures. The measures also differ: primary
+  low-purity production (gallium), refinery production (indium), primary
+  production excluding the withheld US figure (magnesium). USGS rounds world
+  totals to three significant digits.
+- **Cross-check, not cited.** An Index Mundi page reproducing a later USGS
+  gallium table gives 524,000 of 533,000 kg for 2022 (0.983), close to the MCS
+  share. It is a secondary copy, so the MCS figure is used.
+- **Reserves.** Gallium (p. 75) and germanium (p. 81): not reported, quoted from
+  the pages. Indium and magnesium metal: not reported per Phoenix. The supplied
+  Minerals Yearbook chapters have no reserves section, so this is not checked
+  against a page.
 - **Specification added, not substituted.** Abundance_m x Post_t added to the
   baseline DiD (product and month fixed effects, cluster by product), reported
   with and without it, for all three comparison groups and five outcomes. RI
