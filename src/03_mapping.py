@@ -98,7 +98,7 @@ def metal_characteristics() -> pd.DataFrame:
             "metal": metal,
             "hs8_codes": " ".join(codes),
             "group": C.HS8_MAPPING[codes[0]][1],
-            "year": 2022,
+            "year": m["year"],
             "usgs_table": m["table"],
             "unit": m["unit"],
             "china_production": m["china_production"],

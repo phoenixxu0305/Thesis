@@ -353,11 +353,19 @@ def fmt_price_bounds_md(bounds: pd.DataFrame, res: pd.DataFrame) -> str:
 # ---------------------------------------------------------------------------
 # Abundance control: China's share of world production (USGS, 2022) x Post
 # ---------------------------------------------------------------------------
-def abundance_shares() -> dict:
-    """metal -> China's 2022 share of world production, or None if TODO."""
+def abundance_versions() -> list[tuple[str, dict, str]]:
+    """(name, metal -> China's share of world production, years) for the main
+    USGS measure and the germanium sensitivity. A TODO share is None."""
     mc = pd.read_csv(C.OUT_TABLES / "metal_characteristics.csv")
-    return {r.metal: (None if r.status != "ok" else float(r.china_share_world_production))
-            for r in mc.itertuples()}
+    shares = {r.metal: (None if r.status != "ok" else float(r.china_share_world_production))
+              for r in mc.itertuples()}
+    years = {r.metal: str(r.year) for r in mc.itertuples()}
+    s = C.ABUNDANCE_SENSITIVITY
+    sens_years = {**years, s["metal"]: f"{s['year']} (USITC, secondary)"}
+    fmt = lambda y: ", ".join(f"{m} {v}" for m, v in y.items())  # noqa: E731
+    return [("main_usgs", shares, fmt(years)),
+            (f"sensitivity_{s['metal']}_{s['share']:.2f}",
+             {**shares, s["metal"]: s["share"]}, fmt(sens_years))]
 
 
 def _two_way_demean(s: pd.Series, d: pd.DataFrame) -> pd.Series:
@@ -414,10 +422,15 @@ def run_abundance(d: pd.DataFrame, shares: dict) -> tuple[pd.DataFrame, pd.DataF
     return pd.DataFrame(rows), pd.DataFrame(var)
 
 
-def fmt_abundance_md(res: pd.DataFrame, var: pd.DataFrame) -> str:
+def fmt_abundance_md(res: pd.DataFrame, var: pd.DataFrame, versions: list) -> str:
     head = ["### Baseline DiD with and without Abundance x Post", "",
-            "Abundance is China's share of world production of each metal in "
-            "2022 (USGS), from `metal_characteristics.csv`. Abundance x Post "
+            "**Years differ.** Germanium is 2020, the latest year USGS reports "
+            "(2022 Minerals Yearbook, Table 1). Gallium, magnesium and indium are "
+            "2022. The sensitivity version sets germanium to 0.60 for 2022 from "
+            "USITC (2024), a secondary source. Sources and pages are in "
+            "`metal_characteristics.csv`.", "",
+            "Abundance is China's share of world production of each metal "
+            "(USGS). Abundance x Post "
             "lets metals China dominates move differently after August 2023, "
             "whatever their treatment status. `corr_after_fe` is the correlation "
             "of Abundance x Post with Treated x Post after removing product and "
@@ -425,9 +438,19 @@ def fmt_abundance_md(res: pd.DataFrame, var: pd.DataFrame) -> str:
             "Computed on the balanced panel; log outcomes drop zero months.", ""]
     if "status" in res.columns:
         return "\n".join(head + [f"**{res['status'].iloc[0]}**", ""])
-    return "\n".join(head + ["Variation in Abundance:", "",
-                             var.to_markdown(index=False), "",
-                             res.to_markdown(index=False), ""])
+    cols = ["comparison", "outcome", "estimator", "abundance_control", "beta",
+            "se_cluster", "p_cluster", "p_ri", "n_perm", "beta_abund_post",
+            "se_abund_post", "note", "N"]
+    out = head
+    for version, shares, years in versions:
+        out += [f"#### {version}", "",
+                f"Years: {years}. Shares: "
+                + ", ".join(f"{m} {v:.3f}" for m, v in shares.items()) + ".", "",
+                "Variation in Abundance:", "",
+                var[var["version"] == version].drop(columns=["version", "share_years"])
+                .to_markdown(index=False), "",
+                res.loc[res["version"] == version, cols].to_markdown(index=False), ""]
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------------------
@@ -686,10 +709,21 @@ def main() -> None:
     pb.to_csv(C.OUT_TABLES / "analysis_a_price_bounds.csv", index=False)
     (C.OUT_TABLES / "analysis_a_price_bounds.md").write_text(fmt_price_bounds_md(bounds, pb))
 
-    ab, ab_var = run_abundance(d, abundance_shares())
+    versions = abundance_versions()
+    ab, ab_var = [], []
+    for version, shares, years in versions:
+        r, v = run_abundance(d, shares)
+        ab.append(r.assign(version=version, share_years=years))
+        ab_var.append(v.assign(version=version, share_years=years))
+    first = ["version", "share_years"]
+    ab = pd.concat(ab, ignore_index=True)
+    ab = ab[first + [c for c in ab.columns if c not in first]]
+    ab_var = pd.concat(ab_var, ignore_index=True)
+    ab_var = ab_var[first + [c for c in ab_var.columns if c not in first]]
     ab.to_csv(C.OUT_TABLES / "analysis_a_abundance.csv", index=False)
     ab_var.to_csv(C.OUT_TABLES / "analysis_a_abundance_variation.csv", index=False)
-    (C.OUT_TABLES / "analysis_a_abundance.md").write_text(fmt_abundance_md(ab, ab_var))
+    (C.OUT_TABLES / "analysis_a_abundance.md").write_text(
+        fmt_abundance_md(ab, ab_var, versions))
 
     figs = event_study_figures(d)
 

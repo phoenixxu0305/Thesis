@@ -102,19 +102,26 @@ EXCLUDE_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "exclude"]
 # must be transcribed from the named USGS page. None means not available: the
 # row is marked TODO and the abundance regressions do not run. Transcribed on
 # 2026-11-04 from PDFs Phoenix supplied. Do not fill any value from memory.
-# World totals are rounded by USGS to three significant digits.
+# World totals are rounded by USGS to three significant digits (two for
+# germanium). Germanium is 2020, the latest year USGS reports; the rest are 2022.
 METAL_CHARACTERISTICS = {
     "germanium": dict(
-        table="World Refinery Production and Reserves (text only, no table)",
-        unit="kg", china_production=None, world_production=None, page="p. 81",
-        source="Tolcin, A. C. (2024). Germanium. In Mineral commodity summaries "
-               "2024 (pp. 80-81). U.S. Geological Survey.",
+        year=2020,
+        table="Table 1, Salient germanium statistics, World refinery production "
+              "(estimated), 2020",
+        unit="kg", china_production=95_000, world_production=140_000,
+        page="p. 30.6",
+        source="Tolcin, A. C. (2025). Germanium. In 2022 minerals yearbook "
+               "(advance release, pp. 30.1-30.8). U.S. Geological Survey.",
         reserves_note="Not reported: 'data were generally not available on the "
-                      "reserves of these deposits' (p. 81).",
-        note="TODO: USGS reports no world germanium production. 'Because most "
-             "producers do not publicly report germanium production, global "
-             "production data were limited' (p. 81). Needs another source."),
+                      "reserves of these deposits' (Mineral commodity summaries "
+                      "2024, p. 81).",
+        note="YEAR IS 2020, not 2022: 2021 and 2022 are NA in Table 1, and p. 30.3 "
+             "says 2022 data 'were not available to make reliable estimates'. "
+             "Both figures are estimates rounded to two significant digits. "
+             "'Other' excludes U.S. production."),
     "gallium": dict(
+        year=2022,
         table="World Production and Reserves, primary production, 2022",
         unit="kg", china_production=600_000, world_production=610_000, page="p. 75",
         source="Jaskula, B. W. (2024). Gallium. In Mineral commodity summaries "
@@ -125,6 +132,7 @@ METAL_CHARACTERISTICS = {
              "(rounded)'. Text on p. 75: 'China accounted for 98% of worldwide "
              "primary low-purity gallium production.'"),
     "magnesium": dict(
+        year=2022,
         table="Table 8, Magnesium: primary world production, 2022",
         unit="metric tons", china_production=933_300, world_production=1_050_000,
         page="p. 45.10",
@@ -136,6 +144,7 @@ METAL_CHARACTERISTICS = {
              "p. 45.3: China 'accounted for 89% of world production (excluding "
              "production in the United States)'."),
     "indium": dict(
+        year=2022,
         table="Table 3, Indium: world refinery production, 2022",
         unit="kg", china_production=670_000, world_production=999_000,
         page="p. 35.6",
@@ -146,6 +155,15 @@ METAL_CHARACTERISTICS = {
         note="Refinery production. China's 2022 figure is marked estimated (e). "
              "Text on p. 35.2: 670 t, '67% of global primary refined production'."),
 }
+
+# Sensitivity run only, never the main abundance measure. Secondary source: the
+# USITC briefing itself cites news reports (Al Jazeera; Reuters, July 2023).
+ABUNDANCE_SENSITIVITY = dict(
+    metal="germanium", share=0.60, year=2022,
+    source="Blackwood, M., & DeFilippo, C. (2024, March). Germanium and "
+           "gallium: U.S. trade and Chinese export controls (Executive "
+           "Briefings on Trade). U.S. International Trade Commission. p. 1: "
+           "'around 60 percent' of world germanium in 2022.")
 
 TREATED_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "treated"]
 COMPARISON_HS8 = [c for c, v in HS8_MAPPING.items() if v[1].startswith("comparison")]

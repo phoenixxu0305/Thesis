@@ -161,25 +161,45 @@ regression is then re-run at each bound (`analysis_a_price_bounds.md`).
   August 2023 stop, so the bounds cannot tell us what the price was when
   exports stopped.
 
-### Abundance control: waiting for a germanium figure
+### Abundance control
 
-The plan is to add China's share of world production of each metal (USGS,
-2022) interacted with Post, to check whether metals China dominates simply
-moved differently after August 2023. **This has not been run.**
+This checks whether metals China dominates simply moved differently after
+August 2023, whatever their treatment status. The control is China's share of
+world production of each metal, times Post (`analysis_a_abundance.md`, from
+`src/04_analysis_a.py`; shares with sources and pages in
+`metal_characteristics.csv`).
 
-Three of the four shares are in `output/tables/metal_characteristics.csv`, each
-with its USGS source and page: gallium 98.4%, magnesium 88.9% and indium 67.1%.
-USGS does not publish any figure for germanium production, because most
-producers do not report it. Without germanium the control cannot be built for
-all treated codes, and no number has been filled in.
+The shares are gallium 98.4%, magnesium 88.9%, indium 67.1% (all 2022) and
+germanium 67.9% (**2020**, the latest year USGS gives; it reports none for 2021
+or 2022). A second version sets germanium to 60% for 2022, a figure from a US
+International Trade Commission briefing that itself relies on news reports.
 
-One warning for when it runs. Abundance only varies across four metals. If
-gallium and germanium have similar shares, and so do magnesium and indium, the
-control will be almost the same as Treated x Post, and the regression cannot
-tell them apart. `analysis_a_abundance_variation.csv` will show this as a
-correlation near 1 after fixed effects. Magnesium and indium already differ
-(88.9% and 67.1%), so the two cannot be exactly the same, but they may still be
-close if germanium turns out near gallium's 98%.
+How much the control varies. It takes only four values. After removing product
+and month effects, its correlation with Treated x Post is 0.31 (0.15 with
+germanium at 60%), so the two are not the same thing and the regression can
+separate them.
+
+What happens to the main result, against both comparison groups (main version,
+without and then with the control):
+
+- Log quantity barely moves: -1.12 to -1.09. The RI p-value rises from 0.057
+  to 0.143.
+- Log value shrinks a little: -1.03 to -0.81 (RI p 0.086 to 0.171).
+- PPML value grows: -0.36 to -0.99. PPML quantity: -0.60 to -0.70. Neither is
+  distinguishable from the randomization null (RI p 0.43 and 0.31).
+- The unit value rises from +0.07 to +0.26 (RI p 0.086). This is the one
+  estimate the control moves a lot, and it should not be read as a price
+  effect on its own.
+- With germanium at 60% the picture is the same: log quantity -1.11, log value
+  -0.92, PPML value -1.38, unit value +0.18 (RI p 0.46).
+
+One thing to understand before quoting the control's own coefficient. With
+only four metals, it is estimated from just two contrasts: gallium against
+germanium, and magnesium against indium. With a single comparison metal it
+comes only from gallium against germanium. So it picks up anything that made
+those metals differ after August 2023, not only how much China dominates them.
+Read it as a check on the Treated x Post estimate, not as a finding about
+abundance.
 
 ### One-line summary
 

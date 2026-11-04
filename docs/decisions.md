@@ -67,12 +67,27 @@ unchanged; everything below is added beside them. Phase 7 not started.
   | Gallium | 600,000 kg | 610,000 kg | 0.984 | MCS 2024, p. 75 (primary production) |
   | Magnesium | 933,300 t | 1,050,000 t | 0.889 | 2022 Minerals Yearbook, Table 8, p. 45.10 |
   | Indium | 670,000 kg (e) | 999,000 kg | 0.671 | 2022 Minerals Yearbook, Table 3, p. 35.6 |
-  | Germanium | not reported | not reported | TODO | MCS 2024, p. 81 |
+  | Germanium | 95,000 kg (e), **2020** | 140,000 kg (e), **2020** | 0.679 | 2022 Minerals Yearbook, Table 1, p. 30.6 |
 
-- **Germanium stays TODO.** USGS publishes no germanium production figures:
-  "Because most producers do not publicly report germanium production, global
-  production data were limited" (MCS 2024, p. 81). The abundance regressions
-  therefore still do not run. Phoenix to decide (see open questions).
+- **Germanium uses 2020 (Phoenix's decision, same day).** MCS 2024 has no
+  germanium production figures (p. 81). The 2022 Minerals Yearbook, Table 1
+  (Salient germanium statistics), row "World, refinery production", gives
+  estimates for 2018 to 2020 and NA for 2021 and 2022. Page 30.3 says 2022 data
+  "were not available to make reliable estimates". Phoenix chose the 2020
+  figure. Read from the PDF itself (`~/Downloads/Germanium 2022 Minerals
+  Yearbook.pdf`, page 8, printed 30.6): China 95,000, total 140,000, both
+  estimated, rounded to no more than two significant digits. "Other" excludes
+  US production. The PDF was not in `docs/` as expected and was not moved.
+  The year is flagged in `metal_characteristics.csv` (column `year`) and in
+  every abundance table (column `share_years`, and in the Markdown).
+- **Germanium sensitivity at 0.60 (Phoenix's request).** Blackwood and
+  DeFilippo (2024), USITC Executive Briefing on Trade, p. 1: China produced
+  "around 60 percent" of world germanium in 2022. Secondary: the briefing cites
+  Al Jazeera and Reuters (July 2023). Used only for the sensitivity version
+  (`config.ABUNDANCE_SENSITIVITY`), never the main measure. The same briefing
+  says "close to 90 percent" for gallium against USGS's 98%; gallium is not
+  changed.
+- **Treated group not changed.** All four treated codes stay in.
 - **Mixed sources, noted.** Gallium comes from Mineral Commodity Summaries
   2024. Magnesium and indium come from the 2022 Minerals Yearbook (advance
   releases, 2025), the more final figures. The measures also differ: primary
@@ -99,8 +114,26 @@ unchanged; everything below is added beside them. Phase 7 not started.
   and indium do too, Abundance x Post is perfectly collinear with Treated x
   Post and is dropped. A test confirms the code detects this. Near-equal shares
   will give a very high `corr_after_fe` and unstable estimates.
-- **Until filled in** the scripts write "not run" tables and the tests check
-  that.
+- **Missing values** make the scripts write "not run" tables. A test checks
+  this with a made-up missing value.
+- **Ran 2026-11-04** with all four shares. `analysis_a_abundance.{csv,md}`,
+  `analysis_a_abundance_variation.csv`. Two versions: `main_usgs` and
+  `sensitivity_germanium_0.60`.
+  - Variation (both comparisons, main): four distinct values, 0.671 to 0.984,
+    SD 0.140 across products. Correlation with Treated x Post 0.72 raw, 0.31
+    after product and month fixed effects. Sensitivity: 0.69 and 0.15.
+  - Treated x Post vs both, without then with (main): log value -1.03 to
+    -0.81 (RI p 0.086 to 0.171); log quantity -1.12 to -1.09 (0.057 to 0.143);
+    log unit value +0.07 to +0.26 (0.857 to 0.086); PPML value -0.36 to -0.99
+    (0.743 to 0.429); PPML quantity -0.60 to -0.70 (0.714 to 0.314).
+  - **Identification caveat found when reading the output.** With one
+    comparison metal there are three metals, so the model is saturated at the
+    metal-by-period level. Abundance x Post is then identified only from the
+    gallium versus germanium difference, which is why its PPML coefficient is
+    identical against magnesium only and indium only. Against both, it comes
+    from gallium versus germanium and magnesium versus indium. It absorbs
+    metal-specific post-period differences, not only abundance.
+  - No specification changed in response.
 
 ### Reproducibility note (pre-existing, not fixed)
 - `analysis_a_pretrend_coefs.csv` interval bounds for the magnesium-only rows

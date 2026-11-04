@@ -122,15 +122,15 @@ def test_metal_characteristics_never_invents():
 def test_usgs_values_as_transcribed():
     """Guards the transcription against the supplied USGS pages."""
     mc = pd.read_csv(TABLES / "metal_characteristics.csv").set_index("metal")
-    expect = {"gallium": (600_000, 610_000), "magnesium": (933_300, 1_050_000),
-              "indium": (670_000, 999_000)}
-    for metal, (china, world) in expect.items():
+    expect = {"gallium": (600_000, 610_000, 2022), "magnesium": (933_300, 1_050_000, 2022),
+              "indium": (670_000, 999_000, 2022), "germanium": (95_000, 140_000, 2020)}
+    for metal, (china, world, year) in expect.items():
         assert mc.loc[metal, "china_production"] == china
         assert mc.loc[metal, "world_production"] == world
+        assert mc.loc[metal, "year"] == year
         assert mc.loc[metal, "status"] == "ok"
-    # USGS gives no germanium production figure, so it must stay TODO
-    assert mc.loc["germanium", "status"] == "TODO"
-    assert pd.isna(mc.loc["germanium", "china_share_world_production"])
+    assert mc.loc["germanium", "china_share_world_production"] == pytest.approx(0.6786, abs=1e-4)
+    assert "2020" in mc.loc["germanium", "note"]
 
 
 def test_abundance_output_matches_status():
@@ -141,6 +141,25 @@ def test_abundance_output_matches_status():
         assert ab["status"].iloc[0].startswith("not run")
     else:
         assert set(ab["abundance_control"]) == {"with", "without"}
+        assert set(ab["version"]) == {"main_usgs", "sensitivity_germanium_0.60"}
+        years = ab.groupby("version")["share_years"].first()
+        assert "germanium 2020" in years["main_usgs"]
+        assert "germanium 2022 (USITC, secondary)" in years["sensitivity_germanium_0.60"]
+        # the without rows are the baseline, unchanged, in both versions
+        base = pd.read_csv(TABLES / "analysis_a_baseline.csv")
+        w = ab[ab["abundance_control"] == "without"].merge(
+            base, on=["comparison", "outcome", "estimator"], suffixes=("", "_b"))
+        assert len(w) == 30
+        assert np.allclose(w["beta"], w["beta_b"], atol=1e-4)
+        assert ab.loc[ab["abundance_control"] == "with", "beta_abund_post"].notna().all()
+
+
+def test_abundance_variation_reported():
+    v = pd.read_csv(TABLES / "analysis_a_abundance_variation.csv")
+    assert len(v) == 6
+    assert (v["n_distinct_values"] >= 3).all()
+    assert (v["abundance_sd_across_products"] > 0).all()
+    assert v["corr_raw"].between(-1, 1).all() and v["corr_after_fe"].between(-1, 1).all()
 
 
 def test_abundance_mechanics_with_made_up_shares(A, panel):
