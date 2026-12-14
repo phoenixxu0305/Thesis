@@ -1,0 +1,10 @@
+comparison,variant,beta,se_cluster,p_cluster,p_ri,n_perm,pct_effect,N,n_product_months_adjusted,n_missing_no_exports,band_low,band_high
+both,as_recorded,0.0687,0.2427,0.7867,0.8571,35,7.1,295,71,33,0.0618,0.0775
+both,low_price_bound,0.0618,0.2397,0.8051,0.8857,35,6.4,296,71,33,0.0618,0.0775
+both,high_price_bound,0.0775,0.2437,0.7614,0.8571,35,8.1,296,71,33,0.0618,0.0775
+indium,as_recorded,-0.1548,0.1149,0.2357,0.5333,15,-14.3,248,71,33,-0.161,-0.1464
+indium,low_price_bound,-0.161,0.1104,0.2044,0.4,15,-14.9,249,71,33,-0.161,-0.1464
+indium,high_price_bound,-0.1464,0.117,0.2662,0.5333,15,-13.6,249,71,33,-0.161,-0.1464
+magnesium,as_recorded,0.5152,0.1125,0.0102,0.4,5,67.4,200,31,33,0.5067,0.5226
+magnesium,low_price_bound,0.5067,0.1073,0.0092,0.2,5,66.0,201,31,33,0.5067,0.5226
+magnesium,high_price_bound,0.5226,0.1151,0.0105,0.4,5,68.6,201,31,33,0.5067,0.5226

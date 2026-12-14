@@ -1,0 +1,5 @@
+iso3,pre_total_usd_m,post_total_usd_m,pre_usd_m_per_month,post_usd_m_per_month,pct_change_per_month,active_months_pre,active_months_post,active_pct_pre,active_pct_post
+DEU,46.32,19.72,1.494,1.233,-17.5,31,14,100.0,87.5
+JPN,38.26,7.83,1.234,0.489,-60.3,31,11,100.0,68.8
+KOR,4.97,2.43,0.16,0.152,-5.3,31,13,100.0,81.2
+USA,17.08,0.0,0.551,0.0,-100.0,29,0,93.5,0.0

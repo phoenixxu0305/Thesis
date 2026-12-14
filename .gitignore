@@ -7,18 +7,8 @@ __pycache__/
 # OS
 .DS_Store
 
-# Data: keep raw and processed out of git by default (large, and raw is
-# read-only source material). Remove these lines if you want them versioned.
-data/raw/*.csv
-data/raw/*.dta
-data/processed/*
+# Data, processed panels and outputs are versioned (Phoenix's choice,
+# 2026-12-14) so the project can move to another machine intact.
 
-# Keep directory placeholders
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-
-# Outputs are regenerated from scripts; ignore by default.
-output/tables/*
-output/figures/*
-output/logs/*
-!output/**/.gitkeep
+# Zip archives of output/ duplicate the folders.
+output/*.zip
