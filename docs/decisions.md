@@ -3,6 +3,25 @@
 Running record of decisions, with date and reason. Every dropped row and every
 specification choice goes here. Newest entries at the top.
 
+## 2026-12-15 - Prof. Ma's answer on "more controls"; final README
+
+- **"More controls" answered.** Prof. Ma meant non-fixed-effect controls such
+  as China abundance x Post, which is the abundance control already run (Table
+  3, `analysis_a_abundance.csv`). It was not the destination version, as
+  assumed on 2026-11-01. Removed from the open items in the README and
+  `docs/limitations.md`, and from `docs/questions_for_professor.md` (other
+  question numbers kept unchanged, since older notes cite them by number).
+  Older labels that call the destination version "more controls"
+  (`04_analysis_a.py` docstring, a results-notes heading) are left as the
+  historical record.
+- **Research question revised (Phoenix).** README now reads: "Did China's
+  August 2023 export controls on gallium and germanium reduce and redirect its
+  exports, and did the effect reach optical fibre, the main downstream input to
+  data-center networks that uses germanium?" `PRD.md` keeps the original brief.
+- **`requirements-lock.txt`** added from `pip freeze` of the project venv
+  (Python 3.12.16), the exact versions behind the committed outputs.
+- **`docs/limitations.md`** added: 28 limitations with their evidence.
+
 ## 2026-12-14 - Phase 9: number check of draft results text (5.1 to 5.6)
 
 After a fresh `run_all.py` (all outputs byte-identical), every number in

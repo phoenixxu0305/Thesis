@@ -24,14 +24,6 @@ notes that indium was rising before the 2023 controls. I plan to report Analysis
 A with and without indium. Are you comfortable keeping it as a secondary
 comparison on that basis?
 
-## 3. What "more controls" meant in Analysis A
-
-In the proposal you asked for more controls. I have read this as the destination
-by month version of the event study, where I use product by destination by month
-data with product-destination fixed effects and destination-by-month fixed
-effects, so that destination-specific demand shifts are absorbed. Is that what
-you meant, or did you have other controls in mind?
-
 ## 4. Reference month for the event study
 
 I plan to use June 2023 as the reference month, which is before the July 2023

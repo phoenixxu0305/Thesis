@@ -1,95 +1,126 @@
 # China's Gallium and Germanium Export Controls and Data-Center Hardware Supply Chains
 
 Undergraduate thesis. Phoenix Xu Wai Yan, School of Economics and Management,
-Tsinghua University. Supervisor: Prof. Ma Hong.
+Tsinghua University. Supervisor: Prof. Ma Hong. Submitted 15 December 2026.
 
 **Question.** Did China's August 2023 export controls on gallium and germanium
-raise prices and divert trade, and what does this imply for data-center hardware
-supply chains?
+reduce and redirect its exports, and did the effect reach optical fibre, the main
+downstream input to data-center networks that uses germanium?
 
-This repository holds all code and data for the empirical work. Every table and
-figure is produced by a script in `src/`; nothing in `output/` is hand-edited.
+This repository holds all code, data and outputs for the empirical work. Every
+table and figure is produced by a script in `src/` from the files in
+`data/raw/`. Nothing in `output/` is edited by hand.
 
-## Status
+## Quick start
 
-Phases 0 to 8 done (Phase 8 on 14 December 2026). **Phase 9 (final checks)
-is next.** Submission deadline 15 December 2026, noon. Read `PRD.md` for the
-brief, `docs/decisions.md` (newest first) for every choice made and why, and
-`docs/results_notes.md` for the plain-language results and the draft results
-text (sections 5.1 to 5.6).
-
-Thesis figures and tables: `output/thesis/` (see `output/thesis/INDEX.md`).
-
-Open items:
-- Still pending Prof. Ma: event-study reference month (June 2023 in use), the
-  Analysis C placebo, "more controls" meaning. See `docs/questions_for_professor.md`.
-- Wild cluster bootstrap (PRD Phase 4, "if feasible") not run.
-- Use `run_all.py` for thesis numbers: it fixes threads and the hash seed so
-  every run is byte-identical. Scripts run alone can differ in the 4th decimal.
-- The latest work is on branch `phase-8`.
-
-## Layout
-
-```
-thesis/
-  PRD.md                   the brief
-  requirements.txt
-  src/                     numbered pipeline scripts
-    00_config.py           paths, dates, code lists, constants
-    01_audit.py            data audit            (Phase 1)
-    02_clean.py            build analysis panels (Phase 2)
-    03_mapping.py          HS code -> metal -> group (Phase 3)
-    04_analysis_a.py       event study (main)    (Phase 4)
-    05_analysis_b.py       China import shares   (Phase 5)
-    06_analysis_c.py       optical fibre check   (Phase 6)
-    07_robustness.py       robustness checks     (Phase 7)
-    08_make_tables_figures.py                    (Phase 8)
-  data/
-    raw/                   original files, read-only, never edited
-    processed/             cleaned panels (built by 02_clean.py)
-  output/
-    tables/  figures/  logs/
-  docs/
-    proposal/              proposal of record (FINAL)
-    decisions.md           decision log
-    results_notes.md       plain-language result notes
-  tests/
-```
-
-## Setup
-
-System Python was 3.9; the project uses Python 3.12 in a local venv.
+Python 3.11 or later (built and tested on 3.12.16).
 
 ```bash
-# from the repo root
-python3.12 -m venv .venv            # or: /opt/homebrew/bin/python3.12
-.venv/bin/python -m pip install -r requirements.txt
+git clone https://github.com/phoenixxu0305/Thesis.git && cd Thesis
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt   # exact versions used
+.venv/bin/python run_all.py
 ```
 
-## Running
+`run_all.py` rebuilds everything from `data/raw/` in about a minute, then runs
+the tests (84). It stops at the first step that fails and writes a timing log
+to `output/logs/run_all.log`.
 
 ```bash
-.venv/bin/python run_all.py              # everything from data/raw, then the tests
 .venv/bin/python run_all.py --from 04    # start at a later step
-.venv/bin/python run_all.py --no-tests
+.venv/bin/python run_all.py --no-tests   # skip the tests
 ```
 
-Steps run in order: 00 config, 01 audit, 02 panels, 03 mapping, 04 to 06
-analyses, 07 robustness, 08 thesis figures and tables. About one minute.
+`requirements.txt` gives minimum versions; `requirements-lock.txt` gives the
+exact versions that produced the committed outputs.
+
+## Pipeline
+
+| Step | Script | What it does |
+|---|---|---|
+| 00 | `src/00_config.py` | Prints the window, event date and file list. Constants live in `src/config.py`. |
+| 01 | `src/01_audit.py` | Data audit, `output/logs/audit_report.md` |
+| 02 | `src/02_clean.py` | Builds the three panels in `data/processed/` |
+| 03 | `src/03_mapping.py` | HS8 code mapping and metal characteristics (USGS) |
+| 04 | `src/04_analysis_a.py` | Analysis A: DiD, event study, destination version, pre-trends, price bounds, abundance control |
+| 05 | `src/05_analysis_b.py` | Analysis B: China's share of importers' imports, unit values, mirror check |
+| 06 | `src/06_analysis_c.py` | Analysis C: optical fibre, copper-cable placebo, germanium share of fibre cost |
+| 07 | `src/07_robustness.py` | Robustness checks |
+| 08 | `src/08_make_tables_figures.py` | Thesis figures and tables in `output/thesis/` |
+
+The sample is January 2021 to November 2024 (47 months). The controls took
+effect on 1 August 2023: pre period January 2021 to July 2023 (31 months), post
+period August 2023 to November 2024 (16 months).
+
+## Where to find things
+
+- **Thesis figures and tables:** `output/thesis/`. Five figures (PNG at 300 dpi
+  and PDF) and eight tables (Markdown and LaTeX). `output/thesis/INDEX.md` maps
+  each one to the script and CSV it comes from.
+- **All working tables and figures:** `output/tables/`, `output/figures/`.
+- **Draft results text:** `docs/results_notes.md`, sections 5.1 to 5.6. Every
+  number is tagged with its table, figure or CSV and was checked against it on
+  14 December 2026.
+- **Limitations:** `docs/limitations.md`.
+- **Every decision and why:** `docs/decisions.md`, newest first, including
+  every dropped row and every correction.
+- **The brief and the proposal:** `PRD.md`, `docs/proposal/`.
+- **Questions for the supervisor:** `docs/questions_for_professor.md`.
+
+## Main findings
+
+1. China's recorded exports of all four controlled codes rose in July 2023 and
+   were zero in August 2023. They restarted between September 2023 and January
+   2024 (Figure 1).
+2. Relative to magnesium and indium, export quantity fell by about 67% and value
+   by about 64% in months with trade. The exact randomization p-values are 0.057
+   and 0.086, so this is suggestive, not conclusive (Table 1). The fall survives
+   every robustness check (Table 4).
+3. No price rise is detectable in China's export unit values (Tables 1 and 2).
+4. China's controlled exports to the United States stopped for all 16 post
+   months (Table 6). Importers' sourcing shifted in mixed directions (Table 5).
+5. Optical fibre shows no clear effect (Table 7). Germanium is about 3.4% of the
+   cost of bare fibre (range 2.6% to 4.2%), so even a doubling of its price
+   would add only about 3.4% to fibre cost (Table 8).
 
 ## Data
 
-- **Comtrade importer files** (5 products x 6 years, 2021-2026) for DEU, JPN,
-  KOR, USA. Present in `data/raw/`. Used for Analyses B and C and as a
-  cross-check for A.
-- **Placebo importer files** (854442 and 854449, 2021-2024) for the same four
-  reporters, used in the Analysis C placebo comparison, which is pending Prof.
-  Ma's approval.
-- **China HS8 export extract** (`export_control_metals_2021_202608.csv`) — the
-  main dataset for Analysis A, exported from Stata by Phoenix (a `.dta` copy
-  sits beside it).
-- **USGS and USITC source PDFs** for the abundance control, in
-  `docs/sources/`. Values transcribed into `src/config.py` with pages.
+All raw files are in `data/raw/` and are read-only.
 
-Values are assumed to be US dollars and weights kilograms; this is verified, not
-trusted, in the audit (Phase 1).
+- **China customs HS8 exports** (`export_control_metals_2021_202608.csv`, with a
+  `.dta` copy): exports by HS8 code, month and destination, January 2021 to
+  August 2026, exported from Stata. Value in US dollars, quantity in kilograms
+  (no unit column; inferred from unit values, see the audit). Main data for
+  Analysis A.
+- **UN Comtrade importer files**: monthly imports reported by Germany, Japan,
+  South Korea and the United States for HS 811292, 811299, 810411, 854470 and
+  900110 (2021 to 2026), and the placebo products 854442 and 854449 (2021 to
+  2024). Value is `primaryValue` (US dollars, CIF), weight is `netWgt` (kg).
+  Read through `src/io_utils.py`, which handles a trailing-comma column shift in
+  the raw CSVs.
+- **Source documents** in `docs/sources/`: USGS Mineral Commodity Summaries
+  and Minerals Yearbook chapters, and a USITC briefing. Figures taken from them
+  are transcribed in `src/config.py` with table and page.
+- Web sources for the germanium share of fibre cost (BRGM, SCRREEN3, CRU, STL)
+  are cited with URL, location and quote in `src/config.py` and
+  `output/tables/analysis_c_theta_sources.csv`.
+
+## Reproducibility
+
+- `run_all.py` runs every step single-threaded with `PYTHONHASHSEED=0`. Two full
+  runs produce byte-identical outputs. A script run on its own, outside
+  `run_all.py`, can differ in the fourth decimal of some standard errors.
+- Random seed: `config.RANDOM_SEED`. Randomization inference enumerates every
+  assignment exactly, so it does not depend on the seed.
+- Data files are versioned in git so the project can be rerun without
+  re-supplying data.
+
+## Open items
+
+- Not yet confirmed by Prof. Ma: the event-study reference month (June 2023 in
+  use) and the copper-cable placebo.
+- The proposal asks for quarterly shares in Analysis B; the PRD asks for
+  monthly shares with a 3-month average, which is what was built.
+- The citation for the December 2024 US ban (MOFCOM Announcement No. 46, 2024)
+  is a placeholder to verify.
+- The wild cluster bootstrap (PRD Phase 4, "if feasible") was not run.
