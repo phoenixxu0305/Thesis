@@ -1,0 +1,13 @@
+ge_base,fibre_price,case,ge_in_fibre_t,fibre_km_m,ge_g_per_fkm,ge_cost_usd_per_fkm,fibre_price_usd_per_fkm,theta
+use_173t,fibre_3.65,low,39.8,537.0,0.0741,0.0959,3.65,0.0263
+use_173t,fibre_3.65,central,48.4,508.5,0.0953,0.1233,3.65,0.0338
+use_173t,fibre_3.65,high,57.1,480.0,0.1189,0.1539,3.65,0.0422
+use_173t,fibre_4.50,low,39.8,537.0,0.0741,0.0959,4.5,0.0213
+use_173t,fibre_4.50,central,48.4,508.5,0.0953,0.1233,4.5,0.0274
+use_173t,fibre_4.50,high,57.1,480.0,0.1189,0.1539,4.5,0.0342
+production_140t_sensitivity,fibre_3.65,low,32.2,537.0,0.06,0.0776,3.65,0.0213
+production_140t_sensitivity,fibre_3.65,central,39.2,508.5,0.0771,0.0998,3.65,0.0273
+production_140t_sensitivity,fibre_3.65,high,46.2,480.0,0.0963,0.1245,3.65,0.0341
+production_140t_sensitivity,fibre_4.50,low,32.2,537.0,0.06,0.0776,4.5,0.0172
+production_140t_sensitivity,fibre_4.50,central,39.2,508.5,0.0771,0.0998,4.5,0.0222
+production_140t_sensitivity,fibre_4.50,high,46.2,480.0,0.0963,0.1245,4.5,0.0277

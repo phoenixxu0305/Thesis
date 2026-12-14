@@ -165,6 +165,102 @@ ABUNDANCE_SENSITIVITY = dict(
            "Briefings on Trade). U.S. International Trade Commission. p. 1: "
            "'around 60 percent' of world germanium in 2022.")
 
+# ---------------------------------------------------------------------------
+# Germanium share of bare optical fibre cost (theta), Analysis C
+# ---------------------------------------------------------------------------
+# theta = (Ge use x fibre share of Ge use / world fibre-km) x Ge price / fibre
+# price per fibre-km. Computed in src/06_analysis_c.py from these inputs, never
+# typed in. Low theta = low fibre share and high volume; high = the reverse;
+# central = midpoints. Order-of-magnitude estimate combining 2018 to 2023
+# inputs. Applies to bare fibre (HS 900110), not cable (854470). Quotes checked
+# against the sources on 2026-12-14; `verified` False means the figure is quoted
+# correctly but the source itself has a gap (no date, no underlying source).
+BRGM_GE = ("Picault, M., Pujol, E., Lai, F., Jegard, T., Hidalgo, V., & "
+           "Boubault, A. (2023, December). Germanium (Ge): Fiche de criticite "
+           "[Fiche substance]. BRGM, OFREMI. Retrieved December 14, 2026, from "
+           "https://mineralinfo.fr/sites/default/files/2025-06/"
+           "Fiche_Ge_2023_publique_TA.pdf")
+THETA_INPUTS = {
+    # World germanium use, tonnes. Base: consumption 2020, primary + secondary.
+    "ge_use_t": dict(
+        value=173.0, verified=False, source=BRGM_GE,
+        where="Section '1 - Usages et consommation (1/3)' (no page numbers): "
+              "'Consommation estimee en 2020 : 173 t Ge (primaire + secondaire)'",
+        note="The fiche does not say which of its references gives 173 t."),
+    # Sensitivity only: primary refinery production 2020 (excludes recycling).
+    "ge_production_t": dict(
+        value=140.0, verified=True,
+        source="Tolcin, A. C. (2025, July). Germanium. In 2022 minerals yearbook "
+               "(advance release). U.S. Geological Survey.",
+        where="Table 1, p. 30.6, World refinery production, 2020 (estimated)",
+        note="Production, not use; same USGS series as the abundance control."),
+    # Optical fibre share of germanium use.
+    "fibre_share_low": dict(
+        value=0.23, verified=False,
+        source="SCRREEN3. (n.d.). Germanium factsheet. "
+               "https://scrreen3.flexx.camp/factsheet-687",
+        where="Figure 9, 'Global use and/or end use sectors of Germanium "
+              "(2020)': 'Optical fibers and satellite solar cells account to "
+              "23% and 12%, respectively.'",
+        note="Page undated, marked 'This is a temporary version'; no source "
+             "given for Figure 9."),
+    "fibre_share_high": dict(
+        value=0.33, verified=False, source=BRGM_GE,
+        where="Section '1 - Usages et consommation (1/3)', chart 'Repartition "
+              "des usages de germanium par filiere en 2019': fibres optiques 33%",
+        note="Chart sources: Merchant Research (2022) and StrategyR (2022), "
+             "paid market reports."),
+    # World optical fibre demand, million fibre-km (installed cable demand used
+    # as a stand-in for production).
+    "fibre_km_low_m": dict(
+        value=480.0, verified=True,
+        source="Finch, M. (2020, January 23). Optical fibre and cable industry "
+               "review. CRU Group. https://www.crugroup.com/en/communities/"
+               "thought-leadership/2020/optical-fibre-and-cable-industry-review/",
+        where="'The quantity installed in 2018 exceeded 500 million fibre-km for "
+              "the first time but then decreased below 480 million in 2019.'",
+        note="2019; 'below 480 million', so 480 is an upper rounding."),
+    "fibre_km_high_m": dict(
+        value=537.0, verified=True,
+        source="STL. (2025, November 6). Earnings presentation Q2 FY26, slide 12, "
+               "'OFC Demand (Mn Fkm)'. Source line: CRU TCMO August 2025, STL "
+               "Analysis. https://stl.tech/wp-content/uploads/2025/11/"
+               "Earnings-call_Presentation-Q2_FY26.pdf",
+        where="Slide 12, world total 2023 = 537 (2024 = 524; 604 is the 2028 "
+              "forecast)",
+        note="Read from the slide's text layer on 2026-12-14."),
+    # Germanium metal price, US$ per kg, 2022 annual average.
+    "ge_price_usd_kg": dict(
+        value=1294.0, verified=True,
+        source="Tolcin, A. C. (2025, July). Germanium. In 2022 minerals yearbook "
+               "(advance release). U.S. Geological Survey.",
+        where="Table 3, p. 30.8, germanium metal, 2022, min. 99.999%, CIF Europe",
+        note="Metal price. Fibre makers buy GeCl4, likely dearer per kg of Ge, so "
+             "theta is probably understated."),
+    # Bare fibre price, US$ per fibre-km.
+    "fibre_price_usd_fkm": dict(
+        value=3.65, verified=True,
+        source="Wang, C. (2023, July 5). China Mobile tender awards released "
+               "within a month since the announcement. CRU Group. "
+               "https://www.crugroup.com/en/communities/thought-leadership/2023/"
+               "china-mobile-tender-awards-released-within-a-month-since-the-"
+               "announcement/",
+        where="'an implied fibre price in the region of RMB29.20 /F-km including "
+              "VAT, or $3.65 /F-km excluding VAT'",
+        note="China, mid-2023, implied from cable tenders; prices were at "
+             "multiyear lows (Patidar, CRU, 2026)."),
+    "fibre_price_alt_usd_fkm": dict(
+        value=4.50, verified=True,
+        source="Finch, M. (2022, October 4). Bare fibre prices: recent trends and "
+               "CRU's outlook. CRU Group. https://www.crugroup.com/en/communities/"
+               "thought-leadership/2022/bare-fibre-prices-recent-trends-and-cru-s-"
+               "outlook/",
+        where="'Chinese and European G652.D bare fibre prices reached $4.50/ F-km "
+              "and $6.30/ F-Km' (July; year 2022 inferred from the article date)",
+        note="A more typical, pre-slump Chinese price."),
+}
+GE_PRICE_RISES = [0.25, 0.50, 1.00]   # for the implied fibre cost table
+
 TREATED_HS8 = [c for c, v in HS8_MAPPING.items() if v[1] == "treated"]
 COMPARISON_HS8 = [c for c, v in HS8_MAPPING.items() if v[1].startswith("comparison")]
 

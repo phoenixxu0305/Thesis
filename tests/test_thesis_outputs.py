@@ -14,7 +14,8 @@ OUT = C.OUTPUT / "thesis"
 FIGS = ["fig1_china_exports", "fig2_event_study", "fig3_import_shares",
         "fig4_fibre_placebo", "fig5_robustness"]
 TABS = ["tab1_baseline", "tab2_price_bounds", "tab3_abundance", "tab4_robustness",
-        "tab5_import_shares", "tab6_china_exports", "tab7_fibre_placebo"]
+        "tab5_import_shares", "tab6_china_exports", "tab7_fibre_placebo",
+        "tab8_ge_fibre_cost"]
 
 
 @pytest.mark.parametrize("name", FIGS)

@@ -19,8 +19,10 @@ value share is larger than that of both placebos. It is a description, with no
 test or inference behind it.
 
 The proposal's pass-through sketch, d ln P_fibre ~= theta_Ge * d ln P_Ge, needs
-theta_Ge, germanium's share of fibre cost. That figure is left as a labelled
-placeholder until Prof. Ma supplies a source. No number is invented.
+theta_Ge, germanium's share of bare fibre cost. It is computed here from the
+sourced inputs in config.THETA_INPUTS (an order-of-magnitude estimate), and
+turned into an implied fibre cost change for given germanium price rises. That
+is an accounting identity holding other costs fixed, not an estimated response.
 
 Weights for fibre are often estimated, so unit values (value / weight) are shown
 with and without estimated-weight rows, and trade value is the primary measure.
@@ -52,7 +54,7 @@ PRE = (io.WINDOW_START_YM, io.ym_int(*C.PRE_END.split("-")))
 POST = (io.EVENT_YM, io.WINDOW_END_YM)
 # Last 12 pre months, to show whether a pre/post change was already under way.
 LAST12 = (202208, io.ym_int(*C.PRE_END.split("-")))
-PLACEHOLDER_THETA = None  # germanium share of fibre cost: TODO, awaiting source
+THETA_CASES = ["low", "central", "high"]
 
 # Slots 1-4 of the dataviz palette (validated on adjacent pairs). Placebos are
 # also dashed and every line is labelled, so identity is never colour alone.
@@ -319,9 +321,87 @@ def _fmt_md(pp: pd.DataFrame) -> str:
             "estimated for fibre, so read unit values with care (an "
             "estimated-weight-excluded version is in the CSV).\n\n"
             + show[cols].to_markdown(index=False) + "\n\n"
-            "**Germanium share of fibre cost (theta):** PLACEHOLDER. No verified "
-            "figure yet; awaiting a source from Prof. Ma. The pass-through "
-            "sketch is not evaluated until then.\n")
+            "**Germanium share of fibre cost (theta):** see "
+            "`analysis_c_theta.md`.\n")
+
+
+# ---------------------------------------------------------------------------
+# Germanium share of bare fibre cost (theta)
+# ---------------------------------------------------------------------------
+def theta_table() -> pd.DataFrame:
+    """theta for each case, fibre price and germanium base. Low pairs the low
+    fibre share with the high volume, high the reverse, central the midpoints."""
+    v = {k: d["value"] for k, d in C.THETA_INPUTS.items()}
+    share = {"low": v["fibre_share_low"], "high": v["fibre_share_high"],
+             "central": (v["fibre_share_low"] + v["fibre_share_high"]) / 2}
+    km = {"low": v["fibre_km_high_m"], "high": v["fibre_km_low_m"],
+          "central": (v["fibre_km_low_m"] + v["fibre_km_high_m"]) / 2}
+    rows = []
+    for base, tonnes in [("use_173t", v["ge_use_t"]),
+                         ("production_140t_sensitivity", v["ge_production_t"])]:
+        for price_label, price in [("fibre_3.65", v["fibre_price_usd_fkm"]),
+                                   ("fibre_4.50", v["fibre_price_alt_usd_fkm"])]:
+            for case in THETA_CASES:
+                ge_t = tonnes * share[case]
+                g_per_km = ge_t * 1e6 / (km[case] * 1e6)          # grams per fibre-km
+                usd_per_km = g_per_km * v["ge_price_usd_kg"] / 1000
+                rows.append(dict(
+                    ge_base=base, fibre_price=price_label, case=case,
+                    ge_in_fibre_t=round(ge_t, 1), fibre_km_m=km[case],
+                    ge_g_per_fkm=round(g_per_km, 4),
+                    ge_cost_usd_per_fkm=round(usd_per_km, 4),
+                    fibre_price_usd_per_fkm=price,
+                    theta=round(usd_per_km / price, 4)))
+    return pd.DataFrame(rows)
+
+
+def theta_passthrough(th: pd.DataFrame) -> pd.DataFrame:
+    """Implied change in bare fibre cost = theta x germanium price rise, holding
+    every other input cost fixed. Main base (173 t) only."""
+    main = th[th["ge_base"] == "use_173t"]
+    rows = []
+    for rise in C.GE_PRICE_RISES:
+        r = {"ge_price_rise_pct": round(100 * rise)}
+        for _, x in main.iterrows():
+            r[f"{x['case']}_{x['fibre_price']}_pct"] = round(100 * x["theta"] * rise, 2)
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def theta_sources() -> pd.DataFrame:
+    return pd.DataFrame([dict(input=k, value=d["value"], verified=d["verified"],
+                              source=d["source"], where=d["where"], note=d["note"])
+                         for k, d in C.THETA_INPUTS.items()])
+
+
+def _fmt_theta_md(th, pt, src) -> str:
+    main = th[(th["ge_base"] == "use_173t")].pivot(
+        index="fibre_price", columns="case", values="theta")[THETA_CASES]
+    unver = src[~src["verified"]]
+    return "\n".join([
+        "### Germanium share of bare optical fibre cost (theta)",
+        "",
+        "theta = (germanium use x fibre share / world fibre-km) x germanium "
+        "price / bare fibre price. Low: 23% share and 537M fibre-km; high: 33% "
+        "and 480M; central: midpoints. Order-of-magnitude estimate combining "
+        "2018 to 2023 inputs. Bare fibre only (HS 900110); cable (854470) has a "
+        "smaller share. Sources and quotes in `analysis_c_theta_sources.csv`.",
+        "",
+        "theta, base 173 t germanium use:",
+        "",
+        main.reset_index().to_markdown(index=False),
+        "",
+        "Implied bare fibre cost change (%) = theta x germanium price rise, "
+        "other costs fixed. An accounting identity, not an estimated response:",
+        "",
+        pt.to_markdown(index=False),
+        "",
+        "Unverified inputs (quoted correctly, but the source has a gap): "
+        + "; ".join(f"`{r.input}` ({r.note})" for r in unver.itertuples()) + ".",
+        "",
+        "Full grid, including the 140 t production sensitivity, in "
+        "`analysis_c_theta.csv`.",
+        ""])
 
 
 def main() -> None:
@@ -332,6 +412,13 @@ def main() -> None:
 
     ts = shares_and_volumes(p)
     ts.to_csv(C.OUT_TABLES / "analysis_c_fibre_timeseries.csv", index=False)
+
+    th, src = theta_table(), theta_sources()
+    pt = theta_passthrough(th)
+    th.to_csv(C.OUT_TABLES / "analysis_c_theta.csv", index=False)
+    pt.to_csv(C.OUT_TABLES / "analysis_c_theta_passthrough.csv", index=False)
+    src.to_csv(C.OUT_TABLES / "analysis_c_theta_sources.csv", index=False)
+    (C.OUT_TABLES / "analysis_c_theta.md").write_text(_fmt_theta_md(th, pt, src))
 
     pp = prepost(p)
     pp.to_csv(C.OUT_TABLES / "analysis_c_fibre_prepost.csv", index=False)
@@ -355,7 +442,7 @@ def main() -> None:
     print(show[["hs6", "reporterISO", "pre%", "post%", "chg_pp"]].to_string(index=False))
     print("\n" + _fmt_placebo_md(cmp))
     print(f"\nWrote 4 tables and {len(figs)} figures. "
-          "Germanium-fibre-cost figure left as a labelled placeholder.")
+          "Germanium share of fibre cost in analysis_c_theta.md.")
 
 
 if __name__ == "__main__":

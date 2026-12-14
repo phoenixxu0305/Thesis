@@ -3,6 +3,43 @@
 Running record of decisions, with date and reason. Every dropped row and every
 specification choice goes here. Newest entries at the top.
 
+## 2026-12-14 - Germanium share of fibre cost (theta)
+
+Phoenix supplied the sources and approved the 7-step plan. This replaces the
+theta placeholder (open question 7 for Prof. Ma).
+
+- **Formula.** theta = (Ge use x fibre share of use / world fibre-km) x Ge
+  price / bare fibre price. Computed in `06_analysis_c.py` from
+  `config.THETA_INPUTS`, never typed in. Low pairs the low share with the high
+  volume, high the reverse, central uses midpoints.
+- **Inputs.** 173 t Ge use 2020 (BRGM, 2023; base, per Phoenix); 140 t primary
+  production 2020 (USGS) as a sensitivity only; fibre share 23% (SCRREEN3, n.d.)
+  and 33% (BRGM, 2023); 480M fibre-km 2019 (CRU, 2020) and 537M 2023 (CRU via
+  STL, 2025); $1,294/kg Ge metal 2022 (USGS 2022 Minerals Yearbook, Table 3,
+  p. 30.8); bare fibre $3.65 (CRU, 2023) and $4.50 (CRU, 2022).
+- **Correction to the supplied sources.** STL slide 12 gives 537M fibre-km for
+  2023 and 524M for 2024; 604M is the 2028 forecast, not 2023. Read from the
+  slide's text layer; the year axis and the slide's "+1.7% YoY in 2025"
+  (524 to 533) confirm the alignment. No source supports 600M, so Phoenix chose
+  480 to 537M. This moves the central theta from 0.031 to 0.034.
+- **Quote checks (14 December 2026).** BRGM fiche (text extracted from the
+  PDF), SCRREEN3 page and four CRU articles all match the quotes Phoenix gave.
+  USGS MCS 2026 refused the fetch, so the 2022 price is cited from the 2022
+  Minerals Yearbook already in `docs/sources/`; the 2023 and 2024 prices are not
+  used. The CRU 2022 sentence says "July" without a year; 2022 is inferred from
+  the article date. The BRGM page header reads "Confidentiel OFREMI" although
+  the file is the public version; Phoenix to check.
+- **Unverified (flagged in outputs).** 173 t (fiche gives no source), 23%
+  (SCRREEN3 undated, "temporary version", no source for Figure 9), 33% (paid
+  market reports).
+- **Result.** theta 0.034 (2.6% to 4.2%) at $3.65; 0.027 (2.1% to 3.4%) at
+  $4.50; 0.027 with 140 t at $3.65. Implied bare fibre cost change, central:
+  +0.8%, +1.7%, +3.4% for germanium price rises of 25%, 50%, 100%. Accounting
+  identity, not an estimated response. Bare fibre (900110) only.
+- **Outputs.** `analysis_c_theta.{csv,md}`, `analysis_c_theta_passthrough.csv`,
+  `analysis_c_theta_sources.csv`, thesis Table 8, section 5.5 text with APA
+  references. Tests in `tests/test_theta.py`.
+
 ## 2026-12-14 - Phase 8 tables, figures and write-up support
 
 Deadline moved to 15 December 2026, noon (Phoenix). Branch `phase-8`.

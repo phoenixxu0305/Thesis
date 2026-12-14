@@ -13,4 +13,4 @@ Descriptive. Fibre prices are not observed, so these numbers describe what happe
 | 900110 | KOR           |              60.9 |               51.8 |    -9.0267   |                         4.8 |                          3.4 |           93.1 |            75.9 |
 | 900110 | USA           |              15.7 |                4.2 |   -11.4759   |                        23.3 |                         14.9 |          nan   |           nan   |
 
-**Germanium share of fibre cost (theta):** PLACEHOLDER. No verified figure yet; awaiting a source from Prof. Ma. The pass-through sketch is not evaluated until then.
+**Germanium share of fibre cost (theta):** see `analysis_c_theta.md`.

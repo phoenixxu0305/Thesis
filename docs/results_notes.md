@@ -115,14 +115,64 @@ For data-center supply chains, the careful reading is this. The controls
 clearly disrupted upstream trade in germanium and gallium. Shipments stopped,
 then restarted under licence, and the United States was cut off. I find no
 clear sign that this passed through to fibre trade within the sample. That
-does not show there was no effect. Germanium is only one input into fibre,
-its cost share is not yet sourced, and fibre prices are not observed directly.
+does not show there was no effect. Germanium is a small share of fibre cost
+(below), and fibre prices are not observed directly.
 US-China technology tensions over the same period offer other explanations for
 shifts in fibre sourcing. The results support a statement about upstream
 exposure and concentration risk, not a measured downstream price effect.
 
-[PLACEHOLDER: germanium's share of optical fibre cost, awaiting a sourced
-figure. No pass-through number is computed until it is supplied.]
+How large could the cost effect be? I estimate germanium's share of the cost
+of bare optical fibre from five published inputs [T8; analysis_c_theta.csv].
+World germanium use was about 173 t in 2020 (BRGM, 2023). Optical fibre takes
+23% (SCRREEN3, n.d.) to 33% (BRGM, 2023) of it. World fibre demand was about
+480 million fibre-km in 2019 (CRU, 2020) and 537 million in 2023 (CRU, as
+reported by STL, 2025). This gives roughly 0.07 to 0.12 grams of germanium per
+fibre-km. At the 2022 germanium metal price of $1,294 per kg (USGS, 2025), that
+costs about 10 to 15 US cents. Against a bare fibre price of $3.65 per fibre-km
+in mid-2023 (CRU, 2023), germanium is about 3.4% of the cost, with a range of
+2.6% to 4.2%. At the more typical July 2022 price of $4.50 (CRU, 2022), the
+share is about 2.7% [T8].
+
+The implication follows directly. Holding other costs fixed, a 50% rise in
+the germanium price would raise the cost of bare fibre by about 1.7%, and a
+doubling by about 3.4% [T8]. This is an accounting calculation, not an
+estimated price response. A cost change of that size would be hard to detect
+in trade unit values, which fits the weak fibre results above.
+
+The estimate is an order of magnitude, and five caveats apply. First, it
+combines inputs from 2018 to 2023. Second, the base is germanium use; with
+primary production (140 t, USGS) instead, the share at $3.65 falls to about
+2.7%. Third, 2023 Chinese fibre prices were at multiyear lows (CRU, 2026),
+which raises the share. Fourth, fibre makers buy germanium tetrachloride, not
+metal, and it probably costs more per kg of germanium, so the share is likely
+somewhat understated. Fifth, it applies to bare fibre (HS 900110). For fibre
+cable (854470) germanium's share is smaller still. Three inputs rest on
+sources with gaps: the 173 t figure (the BRGM fiche does not say where it
+comes from), the 23% (the SCRREEN3 factsheet is undated and gives no source)
+and the 33% (from paid market reports cited by BRGM). None of these could move
+the share far enough to change the conclusion.
+
+References for the cost-share estimate (APA 7; quotes checked against each
+source on 14 December 2026):
+
+- Finch, M. (2020, January 23). *Optical fibre and cable industry review*. CRU
+  Group. https://www.crugroup.com/en/communities/thought-leadership/2020/optical-fibre-and-cable-industry-review/
+- Finch, M. (2022, October 4). *Bare fibre prices: Recent trends and CRU's
+  outlook*. CRU Group. https://www.crugroup.com/en/communities/thought-leadership/2022/bare-fibre-prices-recent-trends-and-cru-s-outlook/
+- Patidar, V. (2026, May 27). *CRU introduces monthly optical fibre price
+  reporting in response to market volatility*. CRU Group. https://www.crugroup.com/en/communities/thought-leadership/2026/cru-introduces-monthly-optical-fibre-price-reporting-in-response-to-market-volatility/
+- Picault, M., Pujol, E., Lai, F., Jegard, T., Hidalgo, V., & Boubault, A.
+  (2023, December). *Germanium (Ge): Fiche de criticité* [Fiche substance].
+  BRGM, OFREMI. Retrieved December 14, 2026, from
+  https://mineralinfo.fr/sites/default/files/2025-06/Fiche_Ge_2023_publique_TA.pdf
+- SCRREEN3. (n.d.). *Germanium factsheet* [Temporary version]. Retrieved
+  December 14, 2026, from https://scrreen3.flexx.camp/factsheet-687
+- STL. (2025, November 6). *Earnings presentation Q2 FY26* [Slide 12, data from
+  CRU TCMO August 2025]. https://stl.tech/wp-content/uploads/2025/11/Earnings-call_Presentation-Q2_FY26.pdf
+- Tolcin, A. C. (2025, July). Germanium. In *2022 minerals yearbook* (advance
+  release). U.S. Geological Survey.
+- Wang, C. (2023, July 5). *China Mobile tender awards released within a month
+  since the announcement*. CRU Group. https://www.crugroup.com/en/communities/thought-leadership/2023/china-mobile-tender-awards-released-within-a-month-since-the-announcement/
 
 ### 5.6 Limitations to state
 
@@ -471,10 +521,9 @@ effects of the controls. Germanium is a small part of fibre cost, and the same
 period saw broad US and China technology tension, so the fibre shifts cannot be
 attributed to the gallium and germanium controls.
 
-**Germanium share of fibre cost (theta): placeholder.** The proposal's
-pass-through sketch needs germanium's share of fibre cost. No verified figure is
-available yet, so it is left blank and the calculation is not run. Awaiting a
-source from Prof. Ma (question 7).
+**Germanium share of fibre cost (theta).** Estimated on 14 December 2026 from
+sourced inputs: about 3.4% of bare fibre cost (range 2.6% to 4.2%). See section
+5.5 and `analysis_c_theta.md`.
 
 ### Placebo comparison (pending Prof. Ma's approval)
 

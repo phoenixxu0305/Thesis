@@ -22,8 +22,7 @@ Thesis figures and tables: `output/thesis/` (see `output/thesis/INDEX.md`).
 
 Open items:
 - Still pending Prof. Ma: event-study reference month (June 2023 in use), the
-  Analysis C placebo, germanium share of fibre cost (placeholder),
-  "more controls" meaning. See `docs/questions_for_professor.md`.
+  Analysis C placebo, "more controls" meaning. See `docs/questions_for_professor.md`.
 - Wild cluster bootstrap (PRD Phase 4, "if feasible") not run.
 - Use `run_all.py` for thesis numbers: it fixes threads and the hash seed so
   every run is byte-identical. Scripts run alone can differ in the 4th decimal.

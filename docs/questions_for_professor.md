@@ -68,3 +68,7 @@ Analysis C needs a figure for germanium's share of optical fibre cost, which the
 proposal leaves as an assumption to be sourced. Can you point me to a source you
 would accept? Until then I will leave it as a labelled placeholder and will not
 use any unverified number.
+
+**Update, 14 December 2026: no longer needed.** Estimated from published
+sources (BRGM, SCRREEN3, CRU, USGS): about 3.4% of bare fibre cost, range 2.6%
+to 4.2%. Details in `output/tables/analysis_c_theta.md`. Comments still welcome.
