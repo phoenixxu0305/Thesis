@@ -12,19 +12,22 @@ figure is produced by a script in `src/`; nothing in `output/` is hand-edited.
 
 ## Status
 
-Phases 0 to 7 done (as of 4 November 2026). **Phase 8 (tables, figures and
-write-up support) is next.** Read `PRD.md` for the brief, `docs/decisions.md`
-(newest first) for every choice made and why, and `docs/results_notes.md` for
-the plain-language results.
+Phases 0 to 8 done (Phase 8 on 14 December 2026). **Phase 9 (final checks)
+is next.** Submission deadline 15 December 2026, noon. Read `PRD.md` for the
+brief, `docs/decisions.md` (newest first) for every choice made and why, and
+`docs/results_notes.md` for the plain-language results and the draft results
+text (sections 5.1 to 5.6).
 
-Open items carried into Phase 8:
+Thesis figures and tables: `output/thesis/` (see `output/thesis/INDEX.md`).
+
+Open items:
 - Still pending Prof. Ma: event-study reference month (June 2023 in use), the
   Analysis C placebo, germanium share of fibre cost (placeholder),
   "more controls" meaning. See `docs/questions_for_professor.md`.
-- No `run_all.py` yet (PRD rule 4). Run scripts in order, see Running.
 - Wild cluster bootstrap (PRD Phase 4, "if feasible") not run.
-- Interval bounds and some SEs vary in the 4th decimal between runs.
-- The latest work is on branch `analysis-a-bounds-abundance`.
+- Use `run_all.py` for thesis numbers: it fixes threads and the hash seed so
+  every run is byte-identical. Scripts run alone can differ in the 4th decimal.
+- The latest work is on branch `phase-8`.
 
 ## Layout
 
@@ -67,13 +70,13 @@ python3.12 -m venv .venv            # or: /opt/homebrew/bin/python3.12
 ## Running
 
 ```bash
-.venv/bin/python src/00_config.py   # prints the window, event date, file list
-for s in 01_audit 02_clean 03_mapping 04_analysis_a 05_analysis_b \
-         06_analysis_c 07_robustness; do .venv/bin/python src/$s.py; done
-.venv/bin/python -m pytest -q       # 62 tests
+.venv/bin/python run_all.py              # everything from data/raw, then the tests
+.venv/bin/python run_all.py --from 04    # start at a later step
+.venv/bin/python run_all.py --no-tests
 ```
 
-A single-command `run_all.py` is still to be added (Phase 8).
+Steps run in order: 00 config, 01 audit, 02 panels, 03 mapping, 04 to 06
+analyses, 07 robustness, 08 thesis figures and tables. About one minute.
 
 ## Data
 

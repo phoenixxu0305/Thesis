@@ -109,8 +109,9 @@ def _date_axis(ax):
 
 def _save(fig, name) -> list[Path]:
     paths = [OUT / f"{name}.png", OUT / f"{name}.pdf"]
-    for p in paths:
-        fig.savefig(p)
+    fig.savefig(paths[0])
+    # No creation date, so an unchanged PDF is byte-identical between runs
+    fig.savefig(paths[1], metadata={"CreationDate": None})
     plt.close(fig)
     return paths
 

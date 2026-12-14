@@ -3,6 +3,46 @@
 Running record of decisions, with date and reason. Every dropped row and every
 specification choice goes here. Newest entries at the top.
 
+## 2026-12-14 - Phase 8 tables, figures and write-up support
+
+Deadline moved to 15 December 2026, noon (Phoenix). Branch `phase-8`.
+
+- **`run_all.py`** at the repo root runs `src/00` to `08` in order, stops at the
+  first failure, then runs pytest. Log in `output/logs/run_all.log`. A full run
+  from raw data takes about a minute and reproduced every committed output byte
+  for byte before Phase 8 files existed.
+- **`src/08_make_tables_figures.py`** builds thesis-ready items in
+  `output/thesis/` from the 01 to 07 outputs: 5 figures (PNG 300 dpi and PDF)
+  and 7 tables (Markdown and LaTeX booktabs), plus `INDEX.md` mapping each item
+  to its script and CSV. Reading of PRD "08 regenerates every table and
+  figure": `run_all.py` regenerates all of `output/`, and 08 makes the thesis
+  set. The earlier per-analysis figures are kept as working figures.
+- **One style.** Serif font (Times New Roman, STIX fallback), event markers on
+  every time series (dotted: announcement, dashed: effective), units on axes,
+  notes under each figure. Colours from the palette already used in Analysis
+  C; line styles differ too, so no series is told apart by colour alone.
+- **Figure 2 gaps.** Months without an estimate are left as gaps, not bridged.
+  The log panels have no August 2023 coefficient because all treated codes are
+  zero. Two PPML months beyond +-6 are hidden and the count is printed, as in
+  Phase 4.
+- **No new estimates.** Figure 2 reuses `_event_coefs` from Analysis A
+  unchanged. Tables only reformat existing CSVs. Tests check that Tables 1, 4
+  and 6 match their sources.
+- **Draft text.** `docs/results_notes.md`, section "Draft results text",
+  sections 5.1 to 5.6, every number tagged with table, figure or CSV. While
+  checking I corrected one claim: magnesium shares are not stable everywhere
+  (Germany +8.6 pp).
+- **Run-to-run noise fixed (the 2026-11-04 reproducibility note).** Cause:
+  multithreaded numerics and Python's per-run hash randomization changed the
+  order of sums in the near-singular few-cluster covariances. `run_all.py` now
+  runs every step with one thread and `PYTHONHASHSEED=0`. Two full runs give
+  byte-identical outputs, PDFs included (creation date removed). No reported
+  number changed. Running a script on its own, outside `run_all.py`, can still
+  differ in the 4th decimal.
+- **LaTeX** written by a small booktabs function, because `jinja2` (needed by
+  `DataFrame.to_latex`) is not installed. Captions omit "Table N." since LaTeX
+  numbers them.
+
 ## 2026-11-04 - Phase 7 robustness checks
 
 Built by `src/07_robustness.py` (run after 04, 05, 06). Tables

@@ -16,6 +16,7 @@ to output/logs/run_all.log.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -25,6 +26,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 LOG = ROOT / "output" / "logs" / "run_all.log"
+
+# Deterministic numerics. With several threads, or with Python's per-run hash
+# randomization changing the order fixed effects are processed in, sums in the
+# near-singular few-cluster covariances ran in a different order each time, so
+# some SEs and intervals changed in the 4th decimal between runs. One thread
+# and a fixed hash seed make every run identical (checked 2026-12-14).
+ENV = {**os.environ, "PYTHONHASHSEED": "0", **{v: "1" for v in [
+    "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS"]}}
 
 # Order matters: 02 builds the panels everything else reads, 03 writes
 # metal_characteristics.csv used by 04, and 07 reuses 04 to 06.
@@ -62,7 +72,7 @@ def main() -> int:
             continue
         print(f"\n=== {step} ===", flush=True)
         t0 = time.time()
-        r = subprocess.run([sys.executable, str(path)], cwd=ROOT)
+        r = subprocess.run([sys.executable, str(path)], cwd=ROOT, env=ENV)
         dt = time.time() - t0
         lines.append(f"{step}: exit {r.returncode}, {dt:.1f}s")
         if r.returncode != 0:

@@ -3,6 +3,140 @@
 Plain-language notes for me to rewrite in my own voice. Every number is tagged
 with the script and table or figure it comes from. Nothing here is final text.
 
+## Draft results text (Phase 8, 14 December 2026)
+
+Draft paragraphs for the results chapter, to rewrite in my own words. Figure and
+table numbers refer to `output/thesis/` (built by
+`src/08_make_tables_figures.py`; `output/thesis/INDEX.md` gives the source CSV
+for each). A tag such as [T1] means Table 1, [F2] Figure 2. Numbers not in a
+thesis table carry the CSV name.
+
+### 5.1 China's exports of the controlled metals
+
+The controls left a clear mark on China's export records. Exports of the four
+controlled gallium and germanium codes rose in July 2023, the month between the
+announcement and the effective date. In August 2023 all four codes recorded no
+exports at all, while magnesium and indium traded normally [F1;
+robustness_staggered_timing.csv]. Exports restarted at different times:
+wrought germanium in September 2023, both gallium codes in October 2023, and
+unwrought germanium in January 2024. This pattern is consistent with licences
+being issued gradually, although the data cannot show the licensing itself.
+
+Table 1 puts a size on the change. Relative to magnesium and indium, export
+quantity in months with trade fell by about 67% after August 2023 (log
+coefficient -1.12) and export value by about 64% (-1.03) [T1;
+analysis_a_by_comparison.csv]. With only seven products, conventional standard
+errors are unreliable, so I judge significance by randomization inference,
+which reassigns the treated label across all 35 possible groups of four. The
+p-values are 0.057 for quantity and 0.086 for value [T1]. The evidence for a
+proportional fall is therefore suggestive but not conclusive at the 5% level.
+
+Measured in levels, the fall is smaller and not distinguishable from chance
+(PPML value -0.36, randomization p 0.743) [T1]. The level estimates are
+dominated by the largest flows. Wrought germanium recovered within a month, and
+magnesium is about ten times larger than indium, so it sets the comparison.
+The event study shows where the effect sits. There is a sharp drop in the
+months right after the controls and a partial recovery during 2024 [F2].
+
+The product-by-destination version points to the mechanism. Once destinations
+that ever traded a product are kept with their zero months, exports fall by
+about 54% in value and 55% in quantity (PPML). Among shipments that still went
+ahead, the change is close to zero (log quantity +0.01) [analysis_a_destination.csv].
+The controls worked mainly by stopping shipments, not by making them smaller.
+
+I find no evidence of a price rise in China's export data. The unit-value
+estimate is +0.07, with a randomization p-value of 0.857 [T1]. Some records
+show a value but no quantity. Giving them a quantity at a low and a high price
+moves the estimate only within +0.06 to +0.08 [T2]. This test has a clear limit.
+A unit value needs a positive quantity, so it says nothing about prices in the
+months when exports stopped.
+
+### 5.2 How much the comparison group matters
+
+The two comparison metals behave differently before the controls. Against
+magnesium, the treated codes trend upwards: about +0.27 log points a year in
+value and +0.33 in quantity [analysis_a_pretrend_tests.csv]. Against indium,
+the log trends are close to zero, but the level trends are negative. If the
+upward trend against magnesium had continued, it would hide part of the fall
+rather than create it. The main specification keeps both metals. Table 1 shows
+why: the quantity fall appears against each metal alone (-1.25 against
+indium, -1.01 against magnesium), but the other outcomes depend on the choice
+[T1].
+
+A further check asks whether metals that China dominates simply moved
+differently after August 2023. Adding China's share of world production
+interacted with Post leaves the quantity estimate almost unchanged (-1.09) but
+weakens its randomization p-value to 0.143 [T3]. The control is only identified
+from two contrasts, gallium against germanium and magnesium against indium. Its
+own coefficient should not be read as an effect of abundance.
+
+### 5.3 Robustness
+
+The proportional fall in quantity survives every check in Table 4 and Figure 5.
+It stays between -0.87 and -1.25 whichever product is dropped, and
+excluding July 2023 changes almost nothing [T4; F5]. Two checks weaken it.
+Treating July 2023 as the event month gives -0.89 (p 0.086), because the export
+rush is then counted as controlled-period trade. The level result depends on
+magnesium: without it, PPML value falls by 1.58 log points [T4]. A log(1 + x)
+model gives larger falls, but its size depends on the units, so I do not use
+it as evidence of magnitude.
+
+### 5.4 Importers' sourcing
+
+China's exports of the controlled codes to the United States stopped entirely.
+None were recorded in any of the 16 months after August 2023, against 29 of
+31 months before [T6]. This happened more than a year before the December 2024
+US ban. Exports to Japan fell by 60% per month, to Germany by 18% and to South
+Korea by 5% [T6].
+
+On the import side the picture is mixed [T5; F3]. Japan moved away from China:
+China's share of its unwrought imports (HS 811292) fell from 27.5% to 15.7%,
+and of articles (811299) from 68.2% to 27.3%. South Korea moved the other way,
+from 86.8% to 93.7% and from 43.5% to 74.1%. Both codes also contain indium,
+niobium and vanadium, so these shares are signals rather than clean measures
+of gallium and germanium trade. Magnesium, the comparison product, barely moves
+in Japan and South Korea, where China already supplies almost all imports, but
+China's share in Germany rises by 8.6 points [T5].
+
+### 5.5 Optical fibre and data-center hardware
+
+Germanium matters for data centers mainly through optical fibre, where it is a
+dopant in the glass core. If the controls had tightened germanium supply
+enough to affect fibre makers, China's share of fibre trade might have shifted.
+The evidence is weak. China's share of optical fibre imports (HS 900110) fell
+in the United States (15.7% to 4.2%), South Korea (60.9% to 51.8%) and Germany
+(9.8% to 6.2%), and its share of German fibre cable imports (854470) fell from
+25.0% to 17.2% [T7]. Against two copper-cable products without germanium, 4 of
+the 8 fibre series moved more than both placebos [T7; F4]. However, the three
+optical-fibre falls began before the July 2023 announcement [F4], and the
+placebo choice is still awaiting my supervisor's approval.
+
+For data-center supply chains, the careful reading is this. The controls
+clearly disrupted upstream trade in germanium and gallium. Shipments stopped,
+then restarted under licence, and the United States was cut off. I find no
+clear sign that this passed through to fibre trade within the sample. That
+does not show there was no effect. Germanium is only one input into fibre,
+its cost share is not yet sourced, and fibre prices are not observed directly.
+US-China technology tensions over the same period offer other explanations for
+shifts in fibre sourcing. The results support a statement about upstream
+exposure and concentration risk, not a measured downstream price effect.
+
+[PLACEHOLDER: germanium's share of optical fibre cost, awaiting a sourced
+figure. No pass-through number is computed until it is supplied.]
+
+### 5.6 Limitations to state
+
+- Only four treated codes and three comparison codes, so inference rests on
+  randomization with a smallest possible p-value of 0.029.
+- The comparison metals have their own pre-trends, in opposite directions.
+- Unit values cannot be computed in the months when exports stopped.
+- HS 811292 and 811299 bundle gallium and germanium with other metals.
+- Many importer weights are estimated; some series have no reported weights at
+  all, including all US fibre weights.
+- Mirror data, CIF versus FOB valuation and re-exports make importer and
+  exporter records differ.
+- The fibre placebo and event-study reference month await Prof. Ma's approval.
+
 ## Analysis A: China's exports of controlled gallium and germanium
 
 Source: `src/04_analysis_a.py`. Tables `output/tables/analysis_a_baseline.csv`
