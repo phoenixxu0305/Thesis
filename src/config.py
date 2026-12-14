@@ -171,7 +171,7 @@ ABUNDANCE_SENSITIVITY = dict(
 # theta = (Ge use x fibre share of Ge use / world fibre-km) x Ge price / fibre
 # price per fibre-km. Computed in src/06_analysis_c.py from these inputs, never
 # typed in. Low theta = low fibre share and high volume; high = the reverse;
-# central = midpoints. Order-of-magnitude estimate combining 2018 to 2023
+# central = midpoints. Order-of-magnitude estimate combining 2019 to 2023
 # inputs. Applies to bare fibre (HS 900110), not cable (854470). Quotes checked
 # against the sources on 2026-12-14; `verified` False means the figure is quoted
 # correctly but the source itself has a gap (no date, no underlying source).

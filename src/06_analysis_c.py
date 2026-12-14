@@ -384,7 +384,7 @@ def _fmt_theta_md(th, pt, src) -> str:
         "theta = (germanium use x fibre share / world fibre-km) x germanium "
         "price / bare fibre price. Low: 23% share and 537M fibre-km; high: 33% "
         "and 480M; central: midpoints. Order-of-magnitude estimate combining "
-        "2018 to 2023 inputs. Bare fibre only (HS 900110); cable (854470) has a "
+        "2019 to 2023 inputs. Bare fibre only (HS 900110); cable (854470) has a "
         "smaller share. Sources and quotes in `analysis_c_theta_sources.csv`.",
         "",
         "theta, base 173 t germanium use:",

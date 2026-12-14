@@ -558,7 +558,7 @@ def tab8_ge_fibre_cost() -> list[Path]:
         "share with high volume and vice versa. Cost changes use the central share "
         "and hold other costs fixed; they are an accounting identity, not an "
         "estimated price response. Bare fibre (HS 900110) only. Inputs combine "
-        "2018 to 2023. With 140 t primary production instead of 173 t use, the "
+        "2019 to 2023. With 140 t primary production instead of 173 t use, the "
         f"central share at $3.65 is {100 * s:.1f}%. Source: src/06_analysis_c.py, "
         "analysis_c_theta.csv; sources in analysis_c_theta_sources.csv.")
 

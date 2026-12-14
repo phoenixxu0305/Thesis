@@ -3,6 +3,38 @@
 Running record of decisions, with date and reason. Every dropped row and every
 specification choice goes here. Newest entries at the top.
 
+## 2026-12-14 - Phase 9: number check of draft results text (5.1 to 5.6)
+
+After a fresh `run_all.py` (all outputs byte-identical), every number in
+`docs/results_notes.md` sections 5.1 to 5.6 was checked against its tagged
+table, figure or CSV, recomputing borderline roundings unrounded. About 50
+numbers matched. Six mismatches, fixed with Phoenix's approval (two decimals in
+the text, as in the tables):
+
+1. Log quantity coefficient -1.12 -> -1.11 (exact -1.1150; Table 1).
+2. "Wrought germanium recovered within a month" -> restarted September 2023 at
+   $1,520, first back to its usual level (pre-control median $3.6m a month) in
+   December 2023 (`china_product_month.parquet`).
+3. "Magnesium about ten times indium" -> about five times over the sample
+   (5.3). Over the pre-period it is 9.6, so the older pre-trend notes that say
+   "ten times" are right in their context and only get a clarifying note.
+4. PPML value without magnesium 1.58 -> 1.57 (exact -1.5745; Table 4).
+5. Exports to Germany fell 18% -> 17% per month (exact -17.47%; Table 6).
+6. Cost-share inputs "2018 to 2023" -> "2019 to 2023" (the 2018 volume was
+   replaced by 2019's). Also fixed in `config.py`, `06_analysis_c.py` and the
+   Table 8 note.
+
+Tags added for untagged numbers: 140 t and 2.7% (Table 8 note,
+`analysis_c_theta.csv`), the code counts (`code_mapping.csv`), the 0.029
+minimum p-value (Table 1 note), and US fibre weights
+(`robustness_estimated_weights.csv`). The December 2024 US ban now carries a
+citation placeholder, not yet verified: MOFCOM Announcement No. 46 (2024), 3
+December 2024.
+
+Older notes and earlier entries in this log are kept as the historical record.
+Each wrong number there has a dated "[Corrected 2026-12-14, Phase 9: ...]" line
+under it, and each "ten times" a dated "[Note ...]" line.
+
 ## 2026-12-14 - Germanium share of fibre cost (theta)
 
 Phoenix supplied the sources and approved the 7-step plan. This replaces the
@@ -118,6 +150,7 @@ specification changed.
     (0.057). Unit dependent and driven by the zero months; not a headline.
   - Drop one: PPML value moves when magnesium (-1.58) or unwrought indium
     (-0.08) is dropped. Magnesium dominates the PPML levels.
+    *[Corrected 2026-12-14, Phase 9: -1.58 should read -1.57 (exact -1.5745; Table 4)]*
   - 12 of 47 estimates move. 7 are the unit value: its baseline is +0.07, so the
     ratio rule flags small changes (all runs between -0.16 and +0.19, none
     significant). The rule is not changed after seeing this.
@@ -259,6 +292,7 @@ unchanged; everything below is added beside them. Phase 7 not started.
     -0.81 (RI p 0.086 to 0.171); log quantity -1.12 to -1.09 (0.057 to 0.143);
     log unit value +0.07 to +0.26 (0.857 to 0.086); PPML value -0.36 to -0.99
     (0.743 to 0.429); PPML quantity -0.60 to -0.70 (0.714 to 0.314).
+    *[Corrected 2026-12-14, Phase 9: -1.12 should read -1.11 (exact -1.1150; Table 1)]*
   - **Identification caveat found when reading the output.** With one
     comparison metal there are three metals, so the model is saturated at the
     metal-by-period level. Abundance x Post is then identified only from the
@@ -351,6 +385,7 @@ and magnesium only, and show the lead coefficients. Added to
   May 2022, which produces significant unit-value leads against magnesium. The
   pooled PPML results track magnesium almost exactly, because magnesium is about
   ten times indium by value. No specification changed in response.
+  *[Note 2026-12-14, Phase 9: not an error. Magnesium is 9.6 times indium before the controls, the period these tests cover; over the whole sample it is 5.3 times]*
 
 ## 2026-11-02 - Window-length audit, Analysis B weight fix, venv rebuilt
 

@@ -24,7 +24,7 @@ being issued gradually, although the data cannot show the licensing itself.
 
 Table 1 puts a size on the change. Relative to magnesium and indium, export
 quantity in months with trade fell by about 67% after August 2023 (log
-coefficient -1.12) and export value by about 64% (-1.03) [T1;
+coefficient -1.11) and export value by about 64% (-1.03) [T1;
 analysis_a_by_comparison.csv]. With only seven products, conventional standard
 errors are unreliable, so I judge significance by randomization inference,
 which reassigns the treated label across all 35 possible groups of four. The
@@ -33,8 +33,11 @@ proportional fall is therefore suggestive but not conclusive at the 5% level.
 
 Measured in levels, the fall is smaller and not distinguishable from chance
 (PPML value -0.36, randomization p 0.743) [T1]. The level estimates are
-dominated by the largest flows. Wrought germanium recovered within a month, and
-magnesium is about ten times larger than indium, so it sets the comparison.
+dominated by the largest flows. Wrought germanium, two thirds of treated export
+value, restarted in September 2023 at only $1,520 and first returned to its usual
+level (a median of $3.6m a month before the controls) in December 2023.
+Magnesium exports are about five times indium's over the sample, so magnesium
+sets the comparison [china_product_month.parquet].
 The event study shows where the effect sits. There is a sharp drop in the
 months right after the controls and a partial recovery during 2024 [F2].
 
@@ -77,7 +80,7 @@ It stays between -0.87 and -1.25 whichever product is dropped, and
 excluding July 2023 changes almost nothing [T4; F5]. Two checks weaken it.
 Treating July 2023 as the event month gives -0.89 (p 0.086), because the export
 rush is then counted as controlled-period trade. The level result depends on
-magnesium: without it, PPML value falls by 1.58 log points [T4]. A log(1 + x)
+magnesium: without it, PPML value falls by 1.57 log points [T4]. A log(1 + x)
 model gives larger falls, but its size depends on the units, so I do not use
 it as evidence of magnitude.
 
@@ -86,7 +89,8 @@ it as evidence of magnitude.
 China's exports of the controlled codes to the United States stopped entirely.
 None were recorded in any of the 16 months after August 2023, against 29 of
 31 months before [T6]. This happened more than a year before the December 2024
-US ban. Exports to Japan fell by 60% per month, to Germany by 18% and to South
+US ban [CITATION TO ADD, not yet verified: MOFCOM Announcement No. 46 (2024),
+3 December 2024, banning gallium and germanium exports to the United States]. Exports to Japan fell by 60% per month, to Germany by 17% and to South
 Korea by 5% [T6].
 
 On the import side the picture is mixed [T5; F3]. Japan moved away from China:
@@ -140,9 +144,9 @@ estimated price response. A cost change of that size would be hard to detect
 in trade unit values, which fits the weak fibre results above.
 
 The estimate is an order of magnitude, and five caveats apply. First, it
-combines inputs from 2018 to 2023. Second, the base is germanium use; with
+combines inputs from 2019 to 2023. Second, the base is germanium use; with
 primary production (140 t, USGS) instead, the share at $3.65 falls to about
-2.7%. Third, 2023 Chinese fibre prices were at multiyear lows (CRU, 2026),
+2.7% [T8 note; analysis_c_theta.csv]. Third, 2023 Chinese fibre prices were at multiyear lows (CRU, 2026),
 which raises the share. Fourth, fibre makers buy germanium tetrachloride, not
 metal, and it probably costs more per kg of germanium, so the share is likely
 somewhat understated. Fifth, it applies to bare fibre (HS 900110). For fibre
@@ -176,13 +180,14 @@ source on 14 December 2026):
 
 ### 5.6 Limitations to state
 
-- Only four treated codes and three comparison codes, so inference rests on
-  randomization with a smallest possible p-value of 0.029.
+- Only four treated codes and three comparison codes [code_mapping.csv], so
+  inference rests on randomization with a smallest possible p-value of 0.029
+  [T1 note].
 - The comparison metals have their own pre-trends, in opposite directions.
 - Unit values cannot be computed in the months when exports stopped.
 - HS 811292 and 811299 bundle gallium and germanium with other metals.
 - Many importer weights are estimated; some series have no reported weights at
-  all, including all US fibre weights.
+  all, including all US fibre weights [robustness_estimated_weights.csv].
 - Mirror data, CIF versus FOB valuation and re-exports make importer and
   exporter records differ.
 - The fibre placebo and event-study reference month await Prof. Ma's approval.
@@ -211,6 +216,7 @@ are on Treated x Post (from `analysis_a_baseline.csv`, comparison = both):
 - Log export value fell by about 64% among the months with positive trade
   (beta = -1.03, cluster SE 0.40). Log export quantity fell by about 67%
   (beta = -1.12, cluster SE 0.27).
+  *[Corrected 2026-12-14, Phase 9: -1.12 should read -1.11 (exact -1.1150; Table 1)]*
 - In levels, which keep the zero months, PPML export value fell about 30%
   (beta = -0.36) and quantity about 45% (beta = -0.60).
 - The unit value, our price proxy, did not move in a detectable way: beta =
@@ -225,6 +231,7 @@ still had trade. The PPML models keep the zeros but are dominated by the largest
 flow, wrought germanium, which recovered within a month or two. So the average
 level effect over the 16 post-months is smaller than the sharp initial drop. The
 event study, not the single post-average, is where the story is.
+*[Corrected 2026-12-14, Phase 9: wrought germanium restarted in September 2023 at only $1,520 and first returned to its usual level (median $3.6m a month) in December 2023, so 'within a month or two' overstates the recovery]*
 
 ### Inference: be careful, there are only seven products
 
@@ -292,6 +299,7 @@ The two comparison metals tell different stories before the event.
   the magnesium-only leads almost exactly. The PPML quantity leads are all
   positive in both, which suggests June 2023 was a low month for treated
   quantity and inflates every lead.
+  *[Note 2026-12-14, Phase 9: not an error. Magnesium is 9.6 times indium before the controls, the period these leads cover; over the whole sample it is 5.3 times]*
 - **The joint tests do not add much.** The heteroskedasticity-robust Wald test
   rejects for every PPML outcome, but the randomization p-values for the same
   statistic are between 0.53 and 1.0. Relabelled placebo groups produce equally
@@ -316,6 +324,7 @@ randomization p-value.
   (indium only), -1.01 (magnesium only). RI p-values are 0.057, 0.067 and 0.2.
   The last two are the smallest values those tests can produce, so no group can
   do better by randomization.
+  *[Corrected 2026-12-14, Phase 9: -1.12 should read -1.11 (exact -1.1150; Table 1)]*
 - Log value is much weaker against magnesium alone (-0.47, RI p 0.6) than
   against indium alone (-1.38, RI p 0.067).
 - The unit value changes sign. It is -0.155 against indium and +0.515 against
@@ -368,6 +377,7 @@ without and then with the control):
 
 - Log quantity barely moves: -1.12 to -1.09. The RI p-value rises from 0.057
   to 0.143.
+  *[Corrected 2026-12-14, Phase 9: -1.12 should read -1.11 (exact -1.1150; Table 1)]*
 - Log value shrinks a little: -1.03 to -0.81 (RI p 0.086 to 0.171).
 - PPML value grows: -0.36 to -0.99. PPML quantity: -0.60 to -0.70. Neither is
   distinguishable from the randomization null (RI p 0.43 and 0.31).
@@ -618,6 +628,7 @@ in the main run, whatever product is dropped, with or without July 2023. Its
 randomization p-value stays between 0.057 and 0.100. Log value behaves the same
 way (-0.77 to -1.38). So the proportional fall does not depend on any single
 product or on the rush month.
+*[Corrected 2026-12-14, Phase 9: -1.12 should read -1.11 (exact -1.1150; Table 1)]*
 
 ### What does move
 
@@ -629,6 +640,7 @@ product or on the rush month.
   makes it -1.58. Dropping unwrought indium makes it -0.08. Magnesium is the
   largest flow, so it sets the PPML comparison. This matches the earlier note
   that pooled PPML tracks magnesium.
+  *[Corrected 2026-12-14, Phase 9: -1.58 should read -1.57 (exact -1.5745; Table 4)]*
 - **log(1 + x) gives the largest numbers** (value -2.86, RI p 0.029, the
   smallest possible). Do not lean on this. A month with no exports counts as
   zero on this scale, so the estimate depends on the units and mostly reflects
