@@ -12,8 +12,19 @@ figure is produced by a script in `src/`; nothing in `output/` is hand-edited.
 
 ## Status
 
-Phase 0 (setup) complete. See `docs/decisions.md` for the running decision log
-and `PRD.md` for the full brief.
+Phases 0 to 7 done (as of 4 November 2026). **Phase 8 (tables, figures and
+write-up support) is next.** Read `PRD.md` for the brief, `docs/decisions.md`
+(newest first) for every choice made and why, and `docs/results_notes.md` for
+the plain-language results.
+
+Open items carried into Phase 8:
+- Still pending Prof. Ma: event-study reference month (June 2023 in use), the
+  Analysis C placebo, germanium share of fibre cost (placeholder),
+  "more controls" meaning. See `docs/questions_for_professor.md`.
+- No `run_all.py` yet (PRD rule 4). Run scripts in order, see Running.
+- Wild cluster bootstrap (PRD Phase 4, "if feasible") not run.
+- Interval bounds and some SEs vary in the 4th decimal between runs.
+- The latest work is on branch `analysis-a-bounds-abundance`.
 
 ## Layout
 
@@ -57,10 +68,12 @@ python3.12 -m venv .venv            # or: /opt/homebrew/bin/python3.12
 
 ```bash
 .venv/bin/python src/00_config.py   # prints the window, event date, file list
+for s in 01_audit 02_clean 03_mapping 04_analysis_a 05_analysis_b \
+         06_analysis_c 07_robustness; do .venv/bin/python src/$s.py; done
+.venv/bin/python -m pytest -q       # 62 tests
 ```
 
-A single-command `run_all.py` / `Makefile` will be added once the pipeline
-scripts exist (later phases).
+A single-command `run_all.py` is still to be added (Phase 8).
 
 ## Data
 
@@ -71,8 +84,10 @@ scripts exist (later phases).
   reporters, used in the Analysis C placebo comparison, which is pending Prof.
   Ma's approval.
 - **China HS8 export extract** (`export_control_metals_2021_202608.csv`) — the
-  main dataset for Analysis A. Not yet supplied; drop it into `data/raw/` when
-  available. Scripts look for it by name and fail with a clear message if absent.
+  main dataset for Analysis A, exported from Stata by Phoenix (a `.dta` copy
+  sits beside it).
+- **USGS and USITC source PDFs** for the abundance control, in
+  `docs/sources/`. Values transcribed into `src/config.py` with pages.
 
 Values are assumed to be US dollars and weights kilograms; this is verified, not
 trusted, in the audit (Phase 1).
