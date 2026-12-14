@@ -89,11 +89,14 @@ def _pct(beta: float) -> float:
 # ---------------------------------------------------------------------------
 # Randomization inference: reassign the treated label across products.
 # ---------------------------------------------------------------------------
-def ri_pvalue(data, outcome, estimator, products, n_treated=4,
+def ri_pvalue(data, outcome, estimator, products, n_treated=None,
               extra="") -> tuple[float, int]:
     """``extra`` adds regressors (e.g. " + abund_post") that stay fixed while
-    the treated label is permuted."""
-    treated_set = frozenset(TREATED)
+    the treated label is permuted. The observed assignment is the treated codes
+    present in ``products``, so a sample with one treated code dropped permutes
+    three labels."""
+    treated_set = frozenset(TREATED) & frozenset(products)
+    n_treated = len(treated_set) if n_treated is None else n_treated
     obs_beta = None
     betas = []
     for combo in combinations(sorted(products), n_treated):

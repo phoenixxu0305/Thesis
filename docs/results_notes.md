@@ -421,6 +421,64 @@ hardware section is that the upstream shock is clear while the downstream fibre
 signal is weak and ambiguous, which is itself consistent with germanium being a
 minor cost share and buyers drawing on inventories.
 
+## Robustness checks (Phase 7)
+
+Source: `src/07_robustness.py`. All tables in `output/tables/robustness.md`.
+Each check re-runs the main comparison (gallium and germanium against magnesium
+and indium) with one thing changed.
+
+### The quantity result holds
+
+The fall in log export quantity survives every check
+(`robustness_analysis_a.csv`). It stays between -0.87 and -1.25, against -1.12
+in the main run, whatever product is dropped, with or without July 2023. Its
+randomization p-value stays between 0.057 and 0.100. Log value behaves the same
+way (-0.77 to -1.38). So the proportional fall does not depend on any single
+product or on the rush month.
+
+### What does move
+
+- **Treating July 2023 as the event weakens everything.** Log value -0.85 (RI p
+  0.143), log quantity -0.89 (0.086), PPML value -0.17. This is expected: the
+  July rush is then counted as part of the controlled period and cancels part
+  of the fall.
+- **The level (PPML) value result depends on magnesium.** Dropping magnesium
+  makes it -1.58. Dropping unwrought indium makes it -0.08. Magnesium is the
+  largest flow, so it sets the PPML comparison. This matches the earlier note
+  that pooled PPML tracks magnesium.
+- **log(1 + x) gives the largest numbers** (value -2.86, RI p 0.029, the
+  smallest possible). Do not lean on this. A month with no exports counts as
+  zero on this scale, so the estimate depends on the units and mostly reflects
+  months switching off, not a percentage change.
+- **The unit value stays near zero.** It ranges from -0.16 to +0.19 and is never
+  significant. The table flags it as "moving" in 7 runs only because the main
+  estimate is +0.07, so any small change looks like halving or doubling.
+
+### Estimated weights (importer side)
+
+China's own export data have no weights, so this only concerns Analyses B and C
+(`robustness_estimated_weights.csv`). Dropping estimated weights changes little
+where it can be done. Japan's fibre cable (854470) weight share falls by 19.9
+points instead of 10.1, but on only 4 post months. For several series every
+weight is estimated, so there is nothing left to compare: Germany for 811292,
+811299 and both fibre codes, and the US for magnesium. The US reports no
+weights at all for either fibre code.
+
+### Fibre placebo
+
+Unchanged from Analysis C: 4 of 8 fibre series move more than both copper-cable
+placebos (`robustness_fibre_placebo.csv`). Still pending Prof. Ma's approval.
+
+### Timing
+
+All four controlled codes became subject to the controls on the same day, 1
+August 2023, and all four exported nothing that month. They restarted at
+different times: wrought germanium in September 2023, both gallium codes in
+October 2023, unwrought germanium in January 2024
+(`robustness_staggered_timing.csv`). There is one treatment date, so the
+staggered-timing problems of some difference-in-differences designs do not
+arise here.
+
 ## Separate checks: China's exports and the August 2023 zeros
 
 Both already existed. They were rerun on 2 November 2026 against the raw file.

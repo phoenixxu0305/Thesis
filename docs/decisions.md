@@ -3,6 +3,62 @@
 Running record of decisions, with date and reason. Every dropped row and every
 specification choice goes here. Newest entries at the top.
 
+## 2026-11-04 - Phase 7 robustness checks
+
+Built by `src/07_robustness.py` (run after 04, 05, 06). Tables
+`robustness.md` and `robustness_{analysis_a,estimated_weights,fibre_placebo,
+staggered_timing}.csv`. Tests `tests/test_robustness.py`. No main
+specification changed.
+
+- **Base for every Analysis A check.** The baseline DiD against both comparison
+  metals, five outcomes, product and month fixed effects, cluster SE by product
+  and exact RI. The baseline row reproduces `analysis_a_baseline.csv`.
+- **"Moves" rule, written before running.** Sign flips, or size under half or
+  over double the baseline. log(1 + x) is compared with the log OLS of the same
+  level. Descriptive only.
+- **Choices made.**
+  - "Excluding the July 2023 rush months": July 2023 only. It is the one month
+    between announcement and effect.
+  - "July 2023 as the event": Post = 1 from July 2023; same sample.
+  - Drop one: each of the 7 products. RI then permutes 3 of 6 labels (20
+    assignments) when a treated code is dropped, 4 of 6 (15) otherwise.
+    `ri_pvalue` in `04_analysis_a.py` now takes the treated codes present in the
+    sample; existing outputs unchanged.
+  - Estimated weights: Analysis A has no weights (China customs data), so the
+    check runs on the importer side: weight shares (B and C) and world unit
+    values, with and without estimated weights.
+  - Fibre placebo: the 2026-11-02 Analysis C placebo, folded in as instructed.
+    Still pending Prof. Ma's approval.
+- **Results.**
+  - Log quantity and log value never move. Log quantity stays between -0.87
+    and -1.25 in every run, RI p 0.057 to 0.100.
+  - Excluding July 2023 changes almost nothing (log value -1.00, log quantity
+    -1.08).
+  - July as the event weakens every estimate (log value -0.85, RI p 0.143; log
+    quantity -0.89, RI p 0.086; PPML value -0.17). The July rush is then counted
+    as treated-period trade and offsets the fall.
+  - log(1 + x): value -2.86 (RI p 0.029, the smallest possible), quantity -1.73
+    (0.057). Unit dependent and driven by the zero months; not a headline.
+  - Drop one: PPML value moves when magnesium (-1.58) or unwrought indium
+    (-0.08) is dropped. Magnesium dominates the PPML levels.
+  - 12 of 47 estimates move. 7 are the unit value: its baseline is +0.07, so the
+    ratio rule flags small changes (all runs between -0.16 and +0.19, none
+    significant). The rule is not changed after seeing this.
+  - Estimated weights: most weight shares barely change. Japan 854470 goes from
+    -10.1 to -19.9 pp on 15 and 4 months. Germany magnesium unit value -25% to
+    -8%. Several series have no non-estimated month (DEU 811292, 811299, 854470,
+    900110; USA 810411), so they cannot be checked. **New finding: the US
+    reports no fibre weights at all** (0 usable months for 854470 and 900110).
+  - Fibre placebo: 4 of 8 fibre pairs stand out, unchanged.
+  - Staggered timing: all four treated codes share the legal start 1 August
+    2023 and are zero in August 2023. Resumption is staggered (wrought germanium
+    Sep 2023, both gallium codes Oct 2023, unwrought germanium Jan 2024). One
+    event date, so no staggered-adoption problem.
+- **Not done.** Wild cluster bootstrap (PRD Phase 4, "if feasible") is not in
+  the Phase 7 list and has not been run.
+- **Known noise.** The abundance table's SEs and the pretrend intervals differ
+  in the 4th decimal between runs (see the 2026-11-04 reproducibility note).
+
 ## 2026-11-04 - Price bounds, comparison-group table, abundance control
 
 Requested by Phoenix (item 1 is Prof. Ma's suggestion). Branch
